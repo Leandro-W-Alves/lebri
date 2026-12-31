@@ -5,7 +5,7 @@ const camp=()=>DB.campanhas.find(c=>c.id===campId);
 const txt=(v,n=60)=>String(v??"").slice(0,n);
 const img=v=>typeof v==="string"&&v.startsWith("data:image/")&&v.length<300000?v:"";
 const lista=v=>Array.isArray(v)?v.slice(0,100):[];
-const limpaFicha=f=>({id:txt(f?.id,30),nome:txt(f?.nome),foto:img(f?.foto),attrs:lista(f?.attrs).map(a=>({n:txt(a?.n,30),v:+a?.v||0})),bars:lista(f?.bars).map(b=>({n:txt(b?.n,30),v:+b?.v||0,m:+b?.m||0}))});
+const limpaFicha=f=>({id:txt(f?.id,30),nome:txt(f?.nome),foto:img(f?.foto),attrs:lista(f?.attrs).map(a=>({n:txt(a?.n,30),v:+a?.v||0})),bars:lista(f?.bars).filter(b=>!b?.oc).map(b=>({n:txt(b?.n,30),v:+b?.v||0,m:+b?.m||0}))});
 const novoCodigo=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),n=>"ABCDEFGHJKMNPQRSTUVWXYZ23456789"[n%31]).join("");
 const peerId=c=>"forja-camp-"+c;
 function foto(file,max=400){return new Promise((ok,no)=>{const i=new Image();i.onerror=no;i.onload=()=>{const c=document.createElement("canvas"),k=Math.min(1,max/Math.max(i.width,i.height));c.width=i.width*k;c.height=i.height*k;c.getContext("2d").drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(i.src);ok(c.toDataURL("image/jpeg",.8))};i.src=URL.createObjectURL(file)})}

@@ -20,7 +20,7 @@ dnd:{nome:"D&D 5.5",dados:()=>({sis:"as",dado:"20",cor:"#a93226",nivel:{n:"Níve
 attrs:atr(10,"Força","Destreza","Constituição","Inteligência","Sabedoria","Carisma"),
 bars:[barra("Pontos de Vida",10,"#c0392b"),barra("Dados de Vida",1,"#2e86c1")],
 defs:num_({"Classe de Armadura":10,"Bônus de Proficiência":2,"Deslocamento (m)":9,"Percepção Passiva":10}),
-skills:peri("Força:Atletismo;Destreza:Acrobacia,Furtividade,Prestidigitação;Inteligência:Arcanismo,História,Investigação,Natureza,Religião;Sabedoria:Intuição,Lidar com Animais,Medicina,Percepção,Sobrevivência;Carisma:Atuação,Enganação,Intimidação,Persuasão").sort((a,b)=>a.n.localeCompare(b.n))})},
+skills:peri("Força:Atletismo;Destreza:Acrobacia,Furtividade,Prestidigitação;Inteligência:Arcanismo,História,Investigação,Natureza,Religião;Sabedoria:Intuição,Lidar com Animais,Medicina,Percepção,Sobrevivência;Carisma:Atuação,Enganação,Intimidação,Persuasão").sort((a,b)=>a.n.localeCompare(b.n)),skt:arvoreDND()})},
 obl:{nome:"Oblívio RPG 1.4",dados:()=>personaObl()},
 livre:{nome:"Em branco",dados:()=>({})}};
 let paraCampanha=null;

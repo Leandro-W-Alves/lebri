@@ -22,7 +22,7 @@ const cor=(v,p)=>/^#[0-9a-f]{6}$/i.test(v)?v:p,val=(v,p)=>soEstrutura?p:n(v);
 const textos=l=>soEstrutura?[]:itens(l).map(x=>({n:txt(x?.n),t:txt(x?.t,20000)}));
 const sis=d.sis==="d20"?"as":d.sis==="soma"?"gather":Object.hasOwn(SIS,d.sis)?d.sis:"rk",faces=Math.floor(+d.dado);
 // barras de Oblívio: pe começa em 0; turno guarda o máximo; asp e lme são calculadas
-const barra=x=>({v:x?.pe?val(x.v,0):x?.asp?val(x.v,0):x?.turno?val(x.v,n(x.m)):val(x?.v,10),m:x?.asp?val(x.m,0):x?.turno?n(x.m):x?.pe?val(x.m,1):val(x?.m,10),...(x?.asp&&{asp:txt(x.asp)}),...Object.fromEntries(["pe","lme","turno"].filter(k=>x?.[k]).map(k=>[k,true]))});
+const barra=x=>({v:x?.pe?val(x.v,0):x?.asp?val(x.v,0):x?.turno?val(x.v,n(x.m)):val(x?.v,10),m:x?.asp?val(x.m,0):x?.turno?n(x.m):x?.pe?val(x.m,1):val(x?.m,10),...(x?.asp&&{asp:txt(x.asp)}),...Object.fromEntries(["pe","lme","turno","oc"].filter(k=>x?.[k]&&(k!=="oc"||d.op?.pd)).map(k=>[k,true]))});
 const equipo=x=>Object.fromEntries([...["v","m","pr","p","q"].filter(k=>x&&k in x).map(k=>[k,n(x[k])]),...["al","rg"].filter(k=>x&&k in x).map(k=>[k,txt(x[k],30)])]);
 const layout={},blocos=limpaBlocos(d.blocos,soEstrutura);
 for(const id of [...Object.keys(PADRAO),...blocos.map(b=>b.id)]){const p=d.layout?.[id];if(!Array.isArray(p)||p.length!==4)continue;
@@ -38,7 +38,7 @@ skills:itens("skills").map(x=>({n:txt(x?.n),a:txt(x?.a),b:val(x?.b,0),d:val(x?.d
 moedas:itens("moedas").map(x=>({n:txt(x?.n),v:val(x?.v,0),q:0})),
 itens:soEstrutura?[]:itens("itens").map(x=>({...equipo(x),...(x&&"dano" in x&&{dano:txt(x.dano,30)}),n:txt(x?.n),q:n(x?.q),p:n(x?.p),t:txt(x?.t,2000)})),
 armas:soEstrutura?[]:itens("armas").map(x=>({...equipo(x),n:txt(x?.n),dano:txt(x?.dano,30),t:txt(x?.t,2000),...(d.criatura&&{d:n(x?.d),b:n(x?.b)})})),
-habs:textos("habs"),transf:textos("transf"),passivas:textos("passivas"),arvore:textos("arvore"),desc:soEstrutura?"":txt(d.desc,20000),
+...Object.fromEntries(["habs","transf","passivas"].map(l=>[l,soEstrutura?[]:limpaTextos(l,d[l])])),...(d.op&&typeof d.op==="object"&&!d.criatura&&{op:limpaRegrasOP(d.op,soEstrutura)}),arvore:textos("arvore"),desc:soEstrutura?"":txt(d.desc,20000),
 ...(d.obl&&{obl:limpaObl(d.obl,soEstrutura)}),...(d.skt&&!d.criatura&&{skt:{...limpaArvore(d.skt),...(soEstrutura&&{pts:0})}}),layout,blocos,ocultos:itens("ocultos").filter(id=>Object.hasOwn(PADRAO,id))};
 }
 

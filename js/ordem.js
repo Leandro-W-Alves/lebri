@@ -22,7 +22,7 @@ const nos=Object.entries(NOS_OP).map(([k,d])=>({id:"nop"+k,op:k,n:d.n,t:"",ic:d.
 return {pts:0,reta:false,limpo:false,nos};
 }
 const temOP=()=>ar().nos.some(n=>n.op);
-const fichaOP=()=>!S.criatura&&S.nivel?.n==="NEX"||S.skills.some(s=>s.n==="Ocultismo");
+const fichaOP=()=>!S.criatura&&!ehObl()&&(S.nivel?.n==="NEX"||S.skills.some(s=>s.n==="Ocultismo"));
 const inf=n=>NOS_OP[n.op];
 const nosOP=()=>ar().nos.filter(n=>n.op);
 
@@ -51,7 +51,7 @@ for(const n of S.skt.nos)if(n.on)for(const e of n.ap||[])if(e.ni){const v=Math.f
 const classeOP=()=>{const n=nosOP().find(n=>n.on&&inf(n).tp==="classe");return n&&inf(n).c};
 const noTrilha=c=>{const n=nosOP().find(n=>n.on&&inf(n).c===c&&inf(n).tp==="tri"&&inf(n).i===0);return n};
 const trilhaDe=c=>{const n=noTrilha(c);return n&&TRILHAS_OP[c].find(t=>t.n===n.es?.tr)};
-const nomeNo=n=>n.op&&n.es?.n||n.n;
+const nomeNo=n=>n.dd?nomeDD(n):n.op&&n.es?.n||n.n;
 const reqOk=n=>n.op&&inf(n).tp==="classe"||!n.req.length||(n.um?n.req.some(r=>noDe(r)?.on):n.req.every(r=>noDe(r)?.on));
 function motivos(n){
 const d=inf(n),c=classeOP(),m=[];
@@ -65,10 +65,10 @@ return m;
 const ATR={For:"Força",Agi:"Agilidade",Int:"Intelecto",Pre:"Presença",Vig:"Vigor"};
 const BARRAS_OP={PV:"Pontos de Vida",PE:"Pontos de Esforço"};
 const valAtr=k=>S.attrs.find(a=>a.n===ATR[k]);
-// grau da perícia (0 a 3), sem contar bônus da árvore que não são treinamento nem o ramo "fora"
+// grau da perícia (0 a 3), sem contar transformações, passivas ligadas e bônus da árvore que não são treinamento nem o ramo "fora"
 function grauDe(nome,fora){
 const s=S.skills.find(s=>s.n===nome);if(!s)return 0;
-let b=+s.b||0;for(const n of ar().nos)if(n.on)for(const e of n.ap||[])if(e.tp==="skill"&&e.alvo===nome&&(!e.tr||n===fora))b-=e.v;
+let b=(+s.b||0)-bonusAtivo("skill",nome);for(const n of ar().nos)if(n.on)for(const e of n.ap||[])if(e.tp==="skill"&&e.alvo===nome&&(!e.tr||n===fora))b-=e.v;
 return Math.max(0,Math.min(3,Math.floor(b/5)));
 }
 const GRAUS=["destreinado","treinado","veterano","expert"];
@@ -77,7 +77,7 @@ function falta(o,n){
 const r=[],p=pegos(n);
 if(["poder","vers","tri"].includes(inf(n).tp)&&p.includes(o.n)&&!o.ex.includes("*"))r.push("você já tem");
 for(const q of o.req){let m;
-if((m=q.match(/^(For|Agi|Int|Pre|Vig)(\d)$/))){const a=valAtr(m[1]);if(a&&+a.v<+m[2])r.push(`${ATR[m[1]]} ${m[2]}`)}
+if((m=q.match(/^(For|Agi|Int|Pre|Vig)(\d)$/))){const a=valAtr(m[1]);if(a&&atrBase(a)<+m[2])r.push(`${ATR[m[1]]} ${m[2]}`)}
 else if((m=q.match(/^N(\d+)$/))){if(inf(n).nex<+m[1])r.push(rotuloNex(+m[1]))}
 else if(q.startsWith("t:")){const l=q.slice(2).split("/");if(l.some(s=>S.skills.some(x=>x.n===s))&&!l.some(s=>grauDe(s,n)>0))r.push("treinado em "+l.join(" ou "))}
 else if(q.startsWith("p:")&&!p.includes(q.slice(2)))r.push(q.slice(2))}
@@ -136,7 +136,7 @@ function escolhaPericias(o,n){
 const ex=o.ex.find(x=>/^(P\d[tfm]|G\d|E:)/.test(x));if(!ex)return null;
 const nex=inf(n).nex,g=s=>grauDe(s.n,n);
 if(ex.startsWith("E:"))return {q:1,ex,l:S.skills.filter(s=>ex.slice(2).split("/").includes(s.n)),t:"Escolha a perícia"};
-if(ex[0]==="G"){const q=+ex[1]+Math.max(0,+(valAtr("Int")?.v||0));return {q,ex,l:S.skills.filter(s=>g(s)>0&&g(s)<3),t:`Suba até ${q} perícias em um grau`}}
+if(ex[0]==="G"){const q=+ex[1]+Math.max(0,atrBase(valAtr("Int")));return {q,ex,l:S.skills.filter(s=>g(s)>0&&g(s)<3),t:`Suba até ${q} perícias em um grau`}}
 const q=+ex[1],m=ex[2];
 if(m==="t")return {q,ex,l:S.skills.filter(s=>g(s)===0||(g(s)===1&&nex>=35)||(g(s)===2&&nex>=70)),t:q>1?`Escolha ${q} perícias`:"Escolha a perícia"};
 const ja=m==="f"?nosOP().filter(x=>x.on&&x!==n&&x.es?.k===o.n).flatMap(x=>x.es.x||[]):[];
@@ -153,9 +153,10 @@ rasc={ef:[]};
 h+=(o.tri?`<p>Nome da trilha<input class="largo" id="otr" maxlength="60" placeholder="Nome da trilha"></p>`:"")+`<p>${o.tri?"Primeira habilidade":"Nome"}<input class="largo" id="onn" maxlength="60" placeholder="Nome da habilidade"></p><p>Descrição<textarea id="ont" maxlength="5000" placeholder="O que esta habilidade faz"></textarea></p><h3>O que muda na ficha</h3><div id="ref"></div><p>${bt("t-ef-mais","+ Efeito")}</p>`;
 }else h+=o.tri?`${o.tri.h.map((x,k)=>`<h3>${d.c==="s"?`Estágio ${[2,4][k]}`:esc(rotuloNex(NIVEIS_TRI[k]))} · ${esc(x.n)}</h3><p>${esc(x.t)}</p>`).join("")}`:`<p>${esc(o.t)}</p>`;
 if(per1)h+=`<p>${esc(per1.slice(1))}<input class="largo" id="otx" maxlength="60" ${sug?`list="osug"`:""} value="${esc(antes?.tx||"")}"></p>${sug?`<datalist id="osug">${Object.keys(sug).map(k=>`<option value="${esc(k)}">`).join("")}</datalist><p class="dica" id="osd"></p>`:""}`;
-if(at)h+=`<label>Atributo <select id="oat">${S.attrs.map(a=>{const v=(+a.v||0)-(n.on?(n.ap||[]).filter(e=>e.op&&e.tp==="attr"&&e.alvo===a.n).reduce((t,e)=>t+e.v,0):0);return `<option value="${esc(a.n)}" ${v>=+at[1]?"disabled":antes&&n.es.x?.[0]===a.n?"selected":""}>${esc(a.n)} (${v} → ${v+1})</option>`}).join("")}</select></label>`;
+if(at)h+=`<label>Atributo <select id="oat">${S.attrs.map(a=>{const v=atrBase(a)-(n.on?(n.ap||[]).filter(e=>e.op&&e.tp==="attr"&&e.alvo===a.n).reduce((t,e)=>t+e.v,0):0);return `<option value="${esc(a.n)}" ${v>=+at[1]?"disabled":antes&&n.es.x?.[0]===a.n?"selected":""}>${esc(a.n)} (${v} → ${v+1})</option>`}).join("")}</select></label>`;
 if(per)h+=`<h3>${esc(per.t)}</h3>${per.l.length?`<div class="pais oper" data-q="${per.q}">${per.l.map(s=>{const g=grauDe(s.n,n);return `<label><input type="checkbox" value="${esc(s.n)}" ${antes?.x?.includes(s.n)?"checked":""}> ${esc(s.n)}${/^(P\dt|G)/.test(per.ex)?` <small>${GRAUS[g]} → ${GRAUS[g+1]}</small>`:""}</label>`}).join("")}</div>`:`<p class="alerta">Nenhuma perícia da ficha serve. Uma perícia conta como treinada com bônus de +5 ou mais.</p>`}`;
-if(d.tp==="classe"&&noDe("nops1")?.on)h+=`<p class="dica">Vindo de sobrevivente, some à ficha: ${{c:"+8 PV",e:"+4 PV, +1 PE e +4 SAN",o:"+2 PE e +8 SAN"}[d.c]}.</p>`;
+if(d.tp==="classe"&&noDe("nops1")?.on)h+=`<p class="dica">Vindo de sobrevivente, você ganha ${{c:"+8 PV",e:"+4 PV, +1 PE e +4 SAN",o:"+2 PE e +8 SAN"}[d.c]}. O botão Calcular pela classe já soma isso.</p>`;
+if(o.n==="Transcender"&&porNivel())h+=`<p class="dica">Na regra de Nível, Transcender não é poder de classe: ele vem da exposição, quando o NEX chega a certos valores. Combine com o mestre antes de usar aqui.</p>`;
 h+=f.length?`<p class="alerta">${f[0]==="você já tem"?"Você já tem esta opção.":"Falta: "+esc(f.join(", "))+"."}</p>`:"";
 h+=`<div class="row">${f.length?"":bt("t-op-ok",o.novo?"Criar e desbloquear":d.tp==="classe"?`Seguir como ${CLASSES_OP[d.c].n.toLowerCase()}`:o.tri?"Seguir esta trilha":n.on?"Trocar por esta":"Desbloquear","","on")}${l.length>1?bt("t-op-lista","← Ver opções"):""}</div></div>`;
 modalNovo(h);if(o.novo)pintarEf();
@@ -174,7 +175,7 @@ else if(/^(P\dt|G\d)$/.test(e))x.forEach(sobe);
 else if(/^P\df$/.test(e))x.forEach(s=>ef("skd",s,1));
 else if(/^A\d$/.test(e))x.forEach(a=>ef("attr",a,1));
 else if((m=e.match(/^([^?].*?)([+-]\d+)(?:\/(\d))?$/))){const [,a,v,ni]=m;
-if(BARRAS_OP[a])ef("bar",BARRAS_OP[a],ni?Math.floor(nivelOP(nexAtual())/+ni):+v,ni?{ni:+ni}:{});
+if(BARRAS_OP[a])ef("bar",barraOP(a==="PE"&&S.op?.pd?"PD":a)?.n||BARRAS_OP[a],ni?Math.floor(nivelOP(nexAtual())/+ni):+v,ni?{ni:+ni}:{});
 else ef(S.defs.some(q=>q.n===a)||/^(Defesa|Desloc)/.test(a)?"def":S.attrs.some(q=>q.n===a)||Object.values(ATR).includes(a)?"attr":"skill",a,+v)}
 }
 return efs;

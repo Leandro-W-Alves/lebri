@@ -6,7 +6,7 @@ const add=(l,t)=>`<button class="ed" data-a="add" data-l="${l}">+ ${t}</button>`
 const card=(t,h)=>`<h2>${t}</h2>${h}`;
 // lista por caminho: "habs" ou "blocos.0.itens"
 const listaDe=l=>l.split(".").reduce((o,k)=>o[k],S);
-const texts=(l,t)=>listaDe(l).map((x,i)=>`<div class="row">${inp(`${l}.${i}.n`,x.n)}${del(l,i)}</div><textarea data-k="${l}.${i}.t" placeholder="Descrição">${esc(x.t)}</textarea>`).join("")+add(l,t);
+const texts=(l,t)=>listaDe(l).map((x,i)=>`<div class="item${x.on?" ativo":""}"><div class="row">${inp(`${l}.${i}.n`,x.n)}${chaveAtivo(l,x,i)}${del(l,i)}</div><textarea data-k="${l}.${i}.t" placeholder="Descrição">${esc(x.t)}</textarea>${rodapeAtivo(l,x,i)}</div>`).join("")+add(l,t);
 const novo={attrs:()=>({n:"Atributo",v:1}),bars:()=>({n:"Recurso",v:10,m:10,c:"#2e86c1"}),defs:()=>({n:"Defesa",v:0}),skills:()=>sk("Perícia",S.attrs[0]?.n||""),moedas:()=>({n:"Moeda",v:0,q:0}),ident:()=>({n:S.criatura?"Característica":"Raça",t:""}),itens:()=>({n:"Item",q:1,p:0,t:""}),armas:()=>S.criatura?{n:"Ataque",dano:"1d6",d:S.sis==="as"?0:1,b:0,t:""}:{n:"Arma",dano:"1d6",t:""}};
 
 const T={perfil:"Personagem",nivel:"Nível",attrs:"Atributos",ident:"Identidade",bars:"Recursos",defs:"Defesas",skills:"Perícias",habs:"Habilidades",moedas:"Riqueza",itens:"Mochila",armas:"Arsenal",estado:"Mazelas e Fardos",extra:"Anotações"};
@@ -63,7 +63,7 @@ const dn=d=>d==="F"?"±":"D"+esc(d);
 const ico=d=>`<i class="die-i d${["4","6","8","10","12","20","F"].includes(d)?d:"20"}">${d==="F"?"±":esc(d)}</i>`;
 let pop=false;
 function render(){
-if(recalcular())save();
+const mudou=calcularDD();if(recalcular()||mudou)save();
 const R=document.documentElement;R.dataset.t=S.tema;R.style.setProperty("--ac",S.cor);
 let skills=S.skills.map((x,i)=>[x,i]);
 if(S.ordem==="az")skills.sort((a,b)=>a[0].n.localeCompare(b[0].n));
@@ -76,18 +76,18 @@ const carga=S.itens.reduce((t,x)=>t+x.q*x.p,0);
 const app=document.getElementById("app");app.className=(S.jogo?"jogo":"")+(cri?" criatura":"")+(obl?" obl":"");
 const mod=ehModelo();
 const B={
-nivel:`<div class="row">${inp("nivel.n",S.nivel.n,"rotulo")}${inp("nivel.v",S.nivel.v,"grow big","text",'placeholder="—"')}</div>`,
+nivel:`<div class="row">${inp("nivel.n",S.nivel.n,"rotulo")}${inp("nivel.v",S.nivel.v,"grow big","text",'placeholder="—"')}</div>${linhaNex()}${botaoNivel()}`,
 perfil:mod?`<p class="dica">O nome e a foto ${cri?"da criatura":"do personagem"} são preenchidos ao criar a ${cri?"criatura":"ficha"}.</p>`:`<div class="row">${S.foto.startsWith?.("data:image/")?`<img class="face" src="${esc(S.foto)}" alt="Retrato">`:`<span class="face">Foto</span>`}<div class="grow">${inp("nome",S.nome,"big","text",`placeholder="Nome ${cri?"da criatura":"do personagem"}"`)}</div></div><div class="row ed"><label class="btn">${S.foto?"Trocar foto":"Adicionar foto"}<input type="file" accept="image/*" id="foto" hidden></label>${S.foto?`<button data-a="semfoto">Remover foto</button>`:""}</div>`,
 attrs:`<div class="row sis"><strong class="grow">Sistema</strong>${S.jogo?`<span>${dn(obl?"20":S.dado)}</span><span>${SIS[S.sis]}</span>`:`${obl?"":`<button data-a="pop" aria-expanded="${pop}">${ico(S.dado)} ${dn(S.dado)}</button>`}<select data-k="sis" aria-label="Sistema de rolagem">${Object.entries(SIS).map(([k,t])=>opt(k,t,S.sis)).join("")}</select>`}</div>${!S.jogo&&pop&&!obl?`<div class="pop"><div class="row">${["4","6","8","10","12","20","F"].map(d=>`<button class="${S.dado===d?"on":""}" data-a="dado" data-v="${d}" title="${dn(d)}">${ico(d)}</button>`).join("")}</div><div class="row">Personalizado: d <input class="num" type="number" id="custom" min="2" max="1000" value="20" aria-label="Faces do dado"><button data-a="custom">Usar</button></div></div>`:""}${!S.jogo&&S.sis==="formula"?`<div class="row">Fórmula ${inp("formula",S.formula)}</div><p class="dica">Use dados, atributo, bonus e números. Ex.: 1d + atributo + bonus</p>`:""}<div class="attrs">${S.attrs.map((x,i)=>`<div class="hex"><button class="die" data-a="attr" data-i="${i}" title="Rolar">${esc(x.v)}</button>${inp(`attrs.${i}.n`,x.n)}<div class="ed">${num(`attrs.${i}.v`,x.v)} ${del("attrs",i)}</div></div>`).join("")}</div>${add("attrs","Atributo")}`,
 ident:card(nomes.ident,S.ident.map((x,i)=>`<div class="row">${inp(`ident.${i}.n`,x.n,"rotulo")}${inp(`ident.${i}.t`,x.t)}${del("ident",i)}</div>`).join("")+add("ident",cri?"Característica":"Raça, classe ou origem")),
-bars:card("Recursos",S.bars.map((x,i)=>`<div class="row">${inp(`bars.${i}.n`,x.n)}<input class="ed" type="color" data-k="bars.${i}.c" value="${esc(x.c)}">${del("bars",i)}</div><div class="bar"><i style="width:${Math.max(0,Math.min(100,x.v/x.m*100||0))}%;background:${esc(x.c)}"></i></div><div class="row">${[-5,-1].map(n=>`<button data-a="step" data-i="${i}" data-n="${n}">${n}</button>`).join("")}${num(`bars.${i}.v`,x.v)} / ${num(`bars.${i}.m`,x.m)}${[1,5].map(n=>`<button data-a="step" data-i="${i}" data-n="${n}">+${n}</button>`).join("")}</div>`).join("")+add("bars","Barra")),
+bars:card("Recursos",botoesBarras()+S.bars.map((x,i)=>x.oc?"":`<div class="row">${inp(`bars.${i}.n`,x.n)}<input class="ed" type="color" data-k="bars.${i}.c" value="${esc(x.c)}">${del("bars",i)}</div><div class="bar"><i style="width:${Math.max(0,Math.min(100,x.v/x.m*100||0))}%;background:${esc(x.c)}"></i></div><div class="row">${[-5,-1].map(n=>`<button data-a="step" data-i="${i}" data-n="${n}">${n}</button>`).join("")}${num(`bars.${i}.v`,x.v)} / ${num(`bars.${i}.m`,x.m)}${[1,5].map(n=>`<button data-a="step" data-i="${i}" data-n="${n}">+${n}</button>`).join("")}</div>`).join("")+add("bars","Barra")),
 defs:card("Defesas",S.defs.map((x,i)=>`<div class="row">${inp(`defs.${i}.n`,x.n)}${num(`defs.${i}.v`,x.v)}${del("defs",i)}</div>`).join("")+add("defs","Defesa")),
 skills:card(nomes.skills,`<div class="row"><input class="grow" id="busca" placeholder="Buscar perícia"><select data-k="ordem" aria-label="Ordem">${opt("padrao","Padrão",S.ordem)}${opt("az","A–Z",S.ordem)}${opt("bonus","Maior bônus",S.ordem)}</select></div><div class="cab"><span>Atributo</span><span>Bônus</span><span>+D</span></div>`+skills.map(([x,i])=>`<div class="sk"><div class="row"><button data-a="skill" data-i="${i}" title="Rolar">🎲</button>${inp(`skills.${i}.n`,x.n)}${del("skills",i)}</div><div class="row"><select data-k="skills.${i}.a" aria-label="Atributo" title="Atributo">${S.attrs.map(a=>opt(a.n,a.n,x.a)).join("")}</select>${num(`skills.${i}.b`,x.b,'title="Bônus"')}${num(`skills.${i}.d`,x.d,'title="Dados extras"')}</div></div>`).join("")+add("skills","Perícia")),
 habs:card("Habilidades",texts("habs","Habilidade")),
 moedas:card("Riqueza",S.moedas.map((x,i)=>`<div class="row">${inp(`moedas.${i}.n`,x.n)}${del("moedas",i)}</div><div class="big">${(+x.v).toLocaleString("pt-BR",{minimumFractionDigits:2})}</div><div class="row">${num(`moedas.${i}.q`,x.q,'step="0.01"')}<button data-a="money" data-i="${i}" data-n="1">Adicionar</button><button data-a="money" data-i="${i}" data-n="-1">Gastar</button></div>`).join("")+add("moedas","Nova moeda")),
 itens:card(nomes.itens,S.itens.map((x,i)=>`<div class="row">${inp(`itens.${i}.n`,x.n)}${del("itens",i)}</div><div class="row">Qtd ${num(`itens.${i}.q`,x.q)} Peso ${num(`itens.${i}.p`,x.p,'step="0.1"')}</div>`).join("")+`<p>Carga total: ${+carga.toFixed(2)}</p>`+add("itens","Item")),
 armas:cri?card("Ataques",S.armas.map((x,i)=>`<div class="ataque"><div class="row">${inp(`armas.${i}.n`,x.n)}${del("armas",i)}</div><div class="row"><label>${S.sis==="as"?"+D":"Dados"} ${num(`armas.${i}.d`,x.d||0,S.sis==="as"?'title="Dados extras"':'title="Quantos dados rolar"')}</label><label>Bônus ${num(`armas.${i}.b`,x.b||0)}</label><button data-a="ataque" data-i="${i}">🎲 Atacar</button><label>Dano ${inp(`armas.${i}.dano`,x.dano,"num")}</label><button data-a="dano" data-i="${i}">🎲 Dano</button></div>${inp(`armas.${i}.t`,x.t,"largo","text",'placeholder="Alcance, crítico e efeitos"')}</div>`).join("")+add("armas","Ataque")):card("Arsenal",S.armas.map((x,i)=>`<div class="row">${inp(`armas.${i}.n`,x.n)}${inp(`armas.${i}.dano`,x.dano,"num")}<button data-a="dano" data-i="${i}">Rolar dano</button>${del("armas",i)}</div>`).join("")+add("armas","Arma")),
-extra:`<div class="row tabs">${Object.entries(abas).map(([k,t])=>`<button class="${aba===k?"on":""}" data-a="aba" data-v="${k}">${t}</button>`).join("")}</div>
+extra:`<div class="row tabs">${Object.entries(abas).map(([k,t])=>`<button class="${aba===k?"on":""}" data-a="aba" data-v="${k}">${t}${LIMITE_EF[k]&&S[k].some(x=>x.on)?` <span title="Tem algo ligado">●</span>`:""}</button>`).join("")}</div>
 ${aba==="desc"?`<textarea data-k="desc" rows="8" placeholder="História, aparência, anotações">${esc(S.desc)}</textarea>`:(aba==="arvore"&&!cri?`<p>${bt("t-abrir","🌌 Abrir a árvore de habilidades","","on")}</p>`:"")+texts(aba,"Adicionar")}`};
 if(obl){const {attrs,...outros}=blocosObl(nomes);Object.assign(B,outros);B.attrs+=attrs}
 S.blocos.forEach((b,i)=>B[b.id]=`<div class="row">${inp(`blocos.${i}.n`,b.n,"big","text",'maxlength="60" placeholder="Nome do bloco"')}</div>${texts(`blocos.${i}.itens`,"Adicionar")}`);
@@ -131,6 +131,8 @@ rolou(`${nome}: ${total} (dados: ${d.join(", ")||"nenhum"})`);
 function acaoFicha(b){
 const {a,l,i,n,v}=b.dataset,x=+i;
 if(a.startsWith("o-"))return acaoObl(b);
+if(a.startsWith("x-"))return acaoAtivos(b);
+if(a.startsWith("g-"))return acaoOP(b);
 if(a==="novobloco"){modal(`<h2>Criar bloco</h2><p>Nome do bloco<input class="largo" id="nb" maxlength="60" placeholder="Ex.: Rituais, Aliados, Fraquezas"></p>${bt("criarbloco","Criar bloco","","on")}`);return document.getElementById("nb").focus()}
 if(a==="criarbloco"){const campo=document.getElementById("nb"),nome=campo.value.trim();if(!nome){campo.focus();return say("Dê um nome ao bloco.")}
 const id="x"+uid(),y=Math.max(4,...Object.values(S.layout).map(p=>p[1]));
@@ -138,7 +140,7 @@ S.blocos.push({id,n:nome,itens:[]});S.layout[id]=posBloco(id,y+1);janela.close()
 return document.querySelector(`[data-id="${id}"]`).scrollIntoView({block:"center"})}
 if(a==="delbloco"){if(!b.dataset.ok){b.dataset.ok=1;b.textContent="Excluir bloco?";return}S.blocos=S.blocos.filter(x=>x.id!==i);delete S.layout[i]}
 if(a==="add")listaDe(l).push((ehObl()&&novoObl(l))||novo[l]?.()||{n:"Novo",t:""});
-if(a==="del"){if(!b.dataset.ok){b.dataset.ok=1;b.textContent="Excluir?";return}listaDe(l).splice(x,1)}
+if(a==="del"){if(!b.dataset.ok){b.dataset.ok=1;b.textContent="Excluir?";return}if(LIMITE_EF[l])desligarAtivo(S[l][x]);listaDe(l).splice(x,1)}
 if(a==="step"){const r=S.bars[x];r.v=Math.max(0,Math.min(r.m,r.v+ +n))}
 if(a==="money"){const m=S.moedas[x];m.v=Math.round((m.v+n*Math.abs(m.q))*100)/100;m.q=0}
 if(a==="hide"){S.ocultos.push(i);if(S.criatura)say("Bloco ocultado. Use Restaurar layout para trazê-lo de volta.")}
@@ -158,7 +160,7 @@ if(a==="ataque"){const w=S.armas[x];return S.sis==="as"?roll(w.n,10,w.b,w.d):rol
 if(a==="dano"){const w=S.armas[x],m=/^(\d{1,2})d(\d{1,4})([+-]\d+)?$/i.exec(w.dano.replace(/\s/g,""));
 if(!m)return say("Escreva o dano assim: 2d6+3");
 const d=Array.from({length:+m[1]},()=>rnd(+m[2])),ex=bonusDano(w.n);
-return rolou(`${w.n}: ${d.reduce((s,t)=>s+t,0)+ +(m[3]||0)+ex} (dados: ${d.join(", ")}${ex?`; árvore ${sinal(ex)}`:""})`)}
+return rolou(`${w.n}: ${d.reduce((s,t)=>s+t,0)+ +(m[3]||0)+ex} (dados: ${d.join(", ")}${ex?`; bônus ${sinal(ex)}`:""})`)}
 if(a==="exp"){const u=document.createElement("a");u.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));u.download=(S.nome||"ficha")+".json";u.click();return}
 save();render();
 }
@@ -177,6 +179,6 @@ save();
 document.addEventListener("change",e=>{
 const t=e.target,f=t.files?.[0];
 if(t.id==="foto"&&f){const img=new Image();img.onload=()=>{const c=document.createElement("canvas"),k=Math.min(1,300/Math.max(img.width,img.height));c.width=img.width*k;c.height=img.height*k;c.getContext("2d").drawImage(img,0,0,c.width,c.height);S.foto=c.toDataURL("image/jpeg",.85);URL.revokeObjectURL(img.src);save();render()};img.src=URL.createObjectURL(f)}
-else if(t.id==="imp"&&f)f.text().then(x=>{const d=JSON.parse(x);if(d?.tipo===TIPO_MODELO)return say("Este arquivo é um modelo. Importe em Personagens, Modelos.");if(d?.criatura)return say("Este arquivo é uma criatura. Importe no Bestiário.");if(!Array.isArray(d.attrs)||!Array.isArray(d.skills))throw 0;S=nova({...d,blocos:limpaBlocos(d.blocos),...(d.obl&&{obl:limpaObl(d.obl)}),...(d.skt&&{skt:limpaArvore(d.skt,true)})});migrar();DB.fichas.push(S);save();abrir(S)}).catch(()=>say("Arquivo inválido. Escolha um .json exportado por este site."));
+else if(t.id==="imp"&&f)f.text().then(x=>{const d=JSON.parse(x);if(d?.tipo===TIPO_MODELO)return say("Este arquivo é um modelo. Importe em Personagens, Modelos.");if(d?.criatura)return say("Este arquivo é uma criatura. Importe no Bestiário.");if(!Array.isArray(d.attrs)||!Array.isArray(d.skills))throw 0;S=nova({...d,blocos:limpaBlocos(d.blocos),...(d.obl&&{obl:limpaObl(d.obl)}),...(d.skt&&{skt:limpaArvore(d.skt,true)}),...Object.fromEntries(["habs","transf","passivas"].map(l=>[l,limpaTextos(l,d[l],true)])),...(d.op&&{op:limpaRegrasOP(d.op)}),...(d.dnd&&{dnd:limpaDD(d.dnd)})});migrar();DB.fichas.push(S);save();abrir(S)}).catch(()=>say("Arquivo inválido. Escolha um .json exportado por este site."));
 else if(t.dataset.k&&(t.tagName==="SELECT"||["number","color","checkbox"].includes(t.type)||(ehObl()&&(t.dataset.k==="nivel.v"||/^(defs|bars)\./.test(t.dataset.k)))||t.dataset.k.startsWith("attrs.")||/^blocos\.\d+\.n$/.test(t.dataset.k)))setTimeout(render,150);
 });

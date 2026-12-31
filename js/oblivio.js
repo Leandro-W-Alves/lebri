@@ -84,7 +84,7 @@ function danoObl(nome,formula="",ex=0){
 const dor=aspecto("Dor"),m=/^(?:(\d{1,2})d(\d{1,4}))?([+-]?\d+)?$/i.exec(String(formula).replace(/\s/g,""));
 if(!m||m[2]==="0")return say("Escreva o dano assim: 2d6+3. A Dor é somada sozinha.");
 const d=Array.from({length:+m[1]||0},()=>rnd(+m[2]));
-rolou(`${nome}: ${d.reduce((s,t)=>s+t,0)+(+m[3]||0)+dor+ex} PE (${d.length?`dados: ${d.join(", ")}; `:""}Dor +${dor}${ex?`; árvore ${sinal(ex)}`:""})`);
+rolou(`${nome}: ${d.reduce((s,t)=>s+t,0)+(+m[3]||0)+dor+ex} PE (${d.length?`dados: ${d.join(", ")}; `:""}Dor +${dor}${ex?`; bônus ${sinal(ex)}`:""})`);
 }
 
 // ---------- Blocos ----------

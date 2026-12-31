@@ -203,3 +203,24 @@ dialog:has(.ramo){width:min(560px,94vw)}
 .oper{max-height:230px}
 .oper small{color:var(--mut)}
 @media(max-width:700px){.arv-caixas{right:auto;left:12px;bottom:12px;flex-direction:column}.arv-caixas .arv-pontos{gap:8px;padding:6px 10px}.arv:has(.arv-caixas>:nth-child(2)) .arv-pe{bottom:130px}}
+/* Transformações, passivas e habilidades com custo */
+.item.ativo{border-left:4px solid var(--ac);padding-left:8px}
+.sub{margin:4px 0 12px}
+.item .on:not(.chave){background:var(--ac);color:#fff}
+.chave{position:relative;flex:none;width:46px;height:26px;padding:0;border-radius:13px;background:var(--line);border:1px solid var(--mut)}
+.chave::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 0 2px #000;transition:left .15s}
+.chave.on{background:var(--ac)}
+.chave.on::after{left:23px}
+.calc{width:100%;border-collapse:collapse}
+.calc th{text-align:left;font-weight:400}
+.calc th,.calc td{padding:6px 0;border-bottom:1px solid var(--line)}
+.calc td{text-align:right}
+/* Roda de classes de D&D */
+.lig .raio{stroke:#3a4068;stroke-width:2}
+.centro circle{fill:#171a30;stroke:var(--ac);stroke-width:4}
+.centro text{text-anchor:middle;font-size:46px}
+.raio-nome{text-anchor:middle;font:700 120px "Alegreya",serif;opacity:.85}
+.lista-dd{max-height:300px;overflow:auto;margin-top:6px}
+.lista-dd h4{margin:8px 0 6px}
+.opcao.sel{border-color:var(--ac);border-width:2px}
+.opcao:disabled{opacity:.6;cursor:default}
