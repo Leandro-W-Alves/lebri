@@ -15,7 +15,7 @@ op:{nome:"Ordem Paranormal 1",dados:()=>({sis:"rk",dado:"20",cor:"#8e44ad",nivel
 attrs:atr(1,"Agilidade","Força","Intelecto","Presença","Vigor"),
 bars:[barra("Pontos de Vida",10,"#c0392b"),barra("Pontos de Esforço",2,"#d4a017"),barra("Sanidade",12,"#2e86c1")],
 defs:num_({"Defesa":11,"Deslocamento (m)":9}),
-skills:peri("Agilidade:Acrobacia,Crime,Furtividade,Iniciativa,Pilotagem,Pontaria,Reflexos;Força:Atletismo,Luta;Intelecto:Atualidades,Ciências,Investigação,Medicina,Ocultismo,Profissão,Sobrevivência,Tática,Tecnologia;Presença:Adestramento,Artes,Diplomacia,Enganação,Intimidação,Intuição,Percepção,Religião,Vontade;Vigor:Fortitude").sort((a,b)=>a.n.localeCompare(b.n))})},
+skills:peri("Agilidade:Acrobacia,Crime,Furtividade,Iniciativa,Pilotagem,Pontaria,Reflexos;Força:Atletismo,Luta;Intelecto:Atualidades,Ciências,Investigação,Medicina,Ocultismo,Profissão,Sobrevivência,Tática,Tecnologia;Presença:Adestramento,Artes,Diplomacia,Enganação,Intimidação,Intuição,Percepção,Religião,Vontade;Vigor:Fortitude").sort((a,b)=>a.n.localeCompare(b.n)),skt:arvoreOP()})},
 dnd:{nome:"D&D 5.5",dados:()=>({sis:"as",dado:"20",cor:"#a93226",nivel:{n:"Nível",v:"1"},ident:ident("Classe","Subclasse","Espécie","Antecedente"),
 attrs:atr(10,"Força","Destreza","Constituição","Inteligência","Sabedoria","Carisma"),
 bars:[barra("Pontos de Vida",10,"#c0392b"),barra("Dados de Vida",1,"#2e86c1")],

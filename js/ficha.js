@@ -88,7 +88,7 @@ moedas:card("Riqueza",S.moedas.map((x,i)=>`<div class="row">${inp(`moedas.${i}.n
 itens:card(nomes.itens,S.itens.map((x,i)=>`<div class="row">${inp(`itens.${i}.n`,x.n)}${del("itens",i)}</div><div class="row">Qtd ${num(`itens.${i}.q`,x.q)} Peso ${num(`itens.${i}.p`,x.p,'step="0.1"')}</div>`).join("")+`<p>Carga total: ${+carga.toFixed(2)}</p>`+add("itens","Item")),
 armas:cri?card("Ataques",S.armas.map((x,i)=>`<div class="ataque"><div class="row">${inp(`armas.${i}.n`,x.n)}${del("armas",i)}</div><div class="row"><label>${S.sis==="as"?"+D":"Dados"} ${num(`armas.${i}.d`,x.d||0,S.sis==="as"?'title="Dados extras"':'title="Quantos dados rolar"')}</label><label>Bônus ${num(`armas.${i}.b`,x.b||0)}</label><button data-a="ataque" data-i="${i}">🎲 Atacar</button><label>Dano ${inp(`armas.${i}.dano`,x.dano,"num")}</label><button data-a="dano" data-i="${i}">🎲 Dano</button></div>${inp(`armas.${i}.t`,x.t,"largo","text",'placeholder="Alcance, crítico e efeitos"')}</div>`).join("")+add("armas","Ataque")):card("Arsenal",S.armas.map((x,i)=>`<div class="row">${inp(`armas.${i}.n`,x.n)}${inp(`armas.${i}.dano`,x.dano,"num")}<button data-a="dano" data-i="${i}">Rolar dano</button>${del("armas",i)}</div>`).join("")+add("armas","Arma")),
 extra:`<div class="row tabs">${Object.entries(abas).map(([k,t])=>`<button class="${aba===k?"on":""}" data-a="aba" data-v="${k}">${t}</button>`).join("")}</div>
-${aba==="desc"?`<textarea data-k="desc" rows="8" placeholder="História, aparência, anotações">${esc(S.desc)}</textarea>`:texts(aba,"Adicionar")}`};
+${aba==="desc"?`<textarea data-k="desc" rows="8" placeholder="História, aparência, anotações">${esc(S.desc)}</textarea>`:(aba==="arvore"&&!cri?`<p>${bt("t-abrir","🌌 Abrir a árvore de habilidades","","on")}</p>`:"")+texts(aba,"Adicionar")}`};
 if(obl){const {attrs,...outros}=blocosObl(nomes);Object.assign(B,outros);B.attrs+=attrs}
 S.blocos.forEach((b,i)=>B[b.id]=`<div class="row">${inp(`blocos.${i}.n`,b.n,"big","text",'maxlength="60" placeholder="Nome do bloco"')}</div>${texts(`blocos.${i}.itens`,"Adicionar")}`);
 const bloco=id=>`<section class="card" data-id="${esc(id)}"><div class="mv" title="Arraste para mover"><span>⠿ ${esc(titulo(id))}</span>${id==="nivel"?"":nomes[id]?`<button data-a="hide" data-i="${id}" title="Ocultar bloco">✕</button>`:`<button data-a="delbloco" data-i="${esc(id)}" title="Excluir bloco">✕</button>`}</div>${B[id]}<div class="rz" title="Arraste para redimensionar"></div></section>`;
@@ -98,7 +98,7 @@ ${mod?`<button data-a="nav" data-v="${cri?"modeloscriatura":"modelos"}">← Volt
 <button data-a="jogo">${S.jogo?`Editar ${cri?"criatura":"ficha"}`:"Modo de jogo"}</button>`}
 <select data-k="tema" aria-label="Tema">${opt("escuro","Escuro",S.tema)}${opt("claro","Claro",S.tema)}</select>
 <input type="color" data-k="cor" value="${esc(S.cor)}" title="Cor">
-${bt("novobloco","+ Criar bloco","","ed")}<button class="ed" data-a="reset">Restaurar layout</button>${mod?bt("m-exp","Exportar modelo")+bt("m-usar",cri?"Criar criatura":"Criar ficha","m:"+S.id,"on"):`${bt("m-daficha","Usar como modelo")}<button data-a="exp">Exportar</button>${cri?"":`<label class="btn">Importar <input type="file" id="imp" accept=".json" hidden></label>`}`}
+${cri?"":bt("t-abrir",`🌌 Árvore${S.skt?.nos?.length?` (${S.skt.nos.filter(n=>n.on).length}/${S.skt.nos.length})`:""}`)}${bt("novobloco","+ Criar bloco","","ed")}<button class="ed" data-a="reset">Restaurar layout</button>${mod?bt("m-exp","Exportar modelo")+bt("m-usar",cri?"Criar criatura":"Criar ficha","m:"+S.id,"on"):`${bt("m-daficha","Usar como modelo")}<button data-a="exp">Exportar</button>${cri?"":`<label class="btn">Importar <input type="file" id="imp" accept=".json" hidden></label>`}`}
 </header>
 ${S.ocultos.length&&!cri?`<div class="row ed">Blocos ocultos: ${S.ocultos.filter(id=>T[id]).map(id=>`<button data-a="show" data-i="${id}">+ ${esc(titulo(id))}</button>`).join("")}</div>`:""}
 <div class="grid">${[...Object.keys(T).filter(id=>!S.ocultos.includes(id)&&(id!=="estado"||obl)),...S.blocos.map(b=>b.id)].map(bloco).join("")}</div>`;
@@ -153,12 +153,12 @@ if(a==="aba")S.aba=v;
 if(a==="attr"&&ehObl())return say("Em Oblívio, os testes usam Conhecimentos ou Regiões do corpo, não Atributos.");
 if(a==="attr")return roll(S.attrs[x].n,S.attrs[x].v);
 if(a==="skill"){const s=S.skills[x];if(ehObl())return testeObl(s.n,(s.e?2:0)+(+s.b||0));return roll(s.n,S.attrs.find(t=>t.n===s.a)?.v||0,s.b,s.d)}
-if(ehObl()&&(a==="ataque"||a==="dano")){const w=i==="d"?{n:"Desarmado",dano:""}:S.armas[x];return a==="ataque"?combateObl(w.n):danoObl(w.n,w.dano)}
+if(ehObl()&&(a==="ataque"||a==="dano")){const w=i==="d"?{n:"Desarmado",dano:""}:S.armas[x];return a==="ataque"?combateObl(w.n):danoObl(w.n,w.dano,i==="d"?0:bonusDano(w.n))}
 if(a==="ataque"){const w=S.armas[x];return S.sis==="as"?roll(w.n,10,w.b,w.d):roll(w.n,w.d,w.b)}
 if(a==="dano"){const w=S.armas[x],m=/^(\d{1,2})d(\d{1,4})([+-]\d+)?$/i.exec(w.dano.replace(/\s/g,""));
 if(!m)return say("Escreva o dano assim: 2d6+3");
-const d=Array.from({length:+m[1]},()=>rnd(+m[2]));
-return rolou(`${w.n}: ${d.reduce((s,t)=>s+t,0)+ +(m[3]||0)} (dados: ${d.join(", ")})`)}
+const d=Array.from({length:+m[1]},()=>rnd(+m[2])),ex=bonusDano(w.n);
+return rolou(`${w.n}: ${d.reduce((s,t)=>s+t,0)+ +(m[3]||0)+ex} (dados: ${d.join(", ")}${ex?`; árvore ${sinal(ex)}`:""})`)}
 if(a==="exp"){const u=document.createElement("a");u.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));u.download=(S.nome||"ficha")+".json";u.click();return}
 save();render();
 }
@@ -169,7 +169,7 @@ if(t.id==="busca"){document.querySelectorAll(".sk").forEach(r=>r.hidden=!r.query
 if(!t.dataset.k)return;
 const p=t.dataset.k.split("."),last=p.pop(),o=p.reduce((o,k)=>o[k],S);
 if(p[0]==="attrs"&&last==="n")S.skills.forEach(s=>{if(s.a===o.n)s.a=t.value});
-if(last==="n")renomeou(p[0],o.n,t.value);
+if(last==="n"){renomeou(p[0],o.n,t.value);renomeouNaArvore(p[0],o.n,t.value)}
 o[last]=t.type==="checkbox"?t.checked:t.type==="number"?+t.value||0:t.value;
 save();
 });
@@ -177,6 +177,6 @@ save();
 document.addEventListener("change",e=>{
 const t=e.target,f=t.files?.[0];
 if(t.id==="foto"&&f){const img=new Image();img.onload=()=>{const c=document.createElement("canvas"),k=Math.min(1,300/Math.max(img.width,img.height));c.width=img.width*k;c.height=img.height*k;c.getContext("2d").drawImage(img,0,0,c.width,c.height);S.foto=c.toDataURL("image/jpeg",.85);URL.revokeObjectURL(img.src);save();render()};img.src=URL.createObjectURL(f)}
-else if(t.id==="imp"&&f)f.text().then(x=>{const d=JSON.parse(x);if(d?.tipo===TIPO_MODELO)return say("Este arquivo é um modelo. Importe em Personagens, Modelos.");if(d?.criatura)return say("Este arquivo é uma criatura. Importe no Bestiário.");if(!Array.isArray(d.attrs)||!Array.isArray(d.skills))throw 0;S=nova({...d,blocos:limpaBlocos(d.blocos),...(d.obl&&{obl:limpaObl(d.obl)})});migrar();DB.fichas.push(S);save();abrir(S)}).catch(()=>say("Arquivo inválido. Escolha um .json exportado por este site."));
+else if(t.id==="imp"&&f)f.text().then(x=>{const d=JSON.parse(x);if(d?.tipo===TIPO_MODELO)return say("Este arquivo é um modelo. Importe em Personagens, Modelos.");if(d?.criatura)return say("Este arquivo é uma criatura. Importe no Bestiário.");if(!Array.isArray(d.attrs)||!Array.isArray(d.skills))throw 0;S=nova({...d,blocos:limpaBlocos(d.blocos),...(d.obl&&{obl:limpaObl(d.obl)}),...(d.skt&&{skt:limpaArvore(d.skt,true)})});migrar();DB.fichas.push(S);save();abrir(S)}).catch(()=>say("Arquivo inválido. Escolha um .json exportado por este site."));
 else if(t.dataset.k&&(t.tagName==="SELECT"||["number","color","checkbox"].includes(t.type)||(ehObl()&&(t.dataset.k==="nivel.v"||/^(defs|bars)\./.test(t.dataset.k)))||t.dataset.k.startsWith("attrs.")||/^blocos\.\d+\.n$/.test(t.dataset.k)))setTimeout(render,150);
 });

@@ -32,14 +32,14 @@ tema:d.tema==="claro"?"claro":"escuro",cor:cor(d.cor,base.cor),ordem:["az","bonu
 nivel:{n:txt(d.nivel?.n??"Nível"),v:soEstrutura?"":txt(d.nivel?.v)},
 ident:itens("ident").map(x=>({n:txt(x?.n),t:soEstrutura?"":txt(x?.t,200)})),
 attrs:itens("attrs").map(x=>({n:txt(x?.n),v:val(x?.v,sis==="as"?10:sis==="obl"?0:1)})),
-bars:itens("bars").map(x=>({n:txt(x?.n),...barra(x),n:txt(x?.n),c:cor(x?.c,"#2e86c1")})),
+bars:itens("bars").filter(x=>!soEstrutura||!x?.no).map(x=>({n:txt(x?.n),...barra(x),n:txt(x?.n),c:cor(x?.c,"#2e86c1")})),
 defs:itens("defs").map(x=>({n:txt(x?.n),v:val(x?.v,0),...(Array.isArray(x?.de)&&{de:[txt(x.de[0]),txt(x.de[1])],b:val(x.b,0)})})),
 skills:itens("skills").map(x=>({n:txt(x?.n),a:txt(x?.a),b:val(x?.b,0),d:val(x?.d,0),...(x&&"e" in x&&{e:!soEstrutura&&!!x.e})})),
 moedas:itens("moedas").map(x=>({n:txt(x?.n),v:val(x?.v,0),q:0})),
 itens:soEstrutura?[]:itens("itens").map(x=>({...equipo(x),...(x&&"dano" in x&&{dano:txt(x.dano,30)}),n:txt(x?.n),q:n(x?.q),p:n(x?.p),t:txt(x?.t,2000)})),
 armas:soEstrutura?[]:itens("armas").map(x=>({...equipo(x),n:txt(x?.n),dano:txt(x?.dano,30),t:txt(x?.t,2000),...(d.criatura&&{d:n(x?.d),b:n(x?.b)})})),
 habs:textos("habs"),transf:textos("transf"),passivas:textos("passivas"),arvore:textos("arvore"),desc:soEstrutura?"":txt(d.desc,20000),
-...(d.obl&&{obl:limpaObl(d.obl,soEstrutura)}),layout,blocos,ocultos:itens("ocultos").filter(id=>Object.hasOwn(PADRAO,id))};
+...(d.obl&&{obl:limpaObl(d.obl,soEstrutura)}),...(d.skt&&!d.criatura&&{skt:{...limpaArvore(d.skt),...(soEstrutura&&{pts:0})}}),layout,blocos,ocultos:itens("ocultos").filter(id=>Object.hasOwn(PADRAO,id))};
 }
 
 // Modelos do site usam a chave de MODELOS; os do usuário usam "m:" + id

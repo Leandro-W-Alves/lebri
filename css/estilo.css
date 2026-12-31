@@ -134,3 +134,72 @@ label.btn:hover{border-color:var(--ac)}
 .obl h3{margin:14px 0 6px;font-size:1.05rem}
 .medio{width:120px}
 .alerta{color:#e0604c;font-weight:700}
+/* Árvore de habilidades */
+body:has(.arv){overflow:hidden}
+.arv{position:fixed;inset:0;z-index:10;--card:#171a30;--ink:#eceefb;--mut:#a4abcb;--line:#3a4068;color:var(--ink);color-scheme:dark;background:radial-gradient(circle at 50% 45%,#292748,#1c1f38 45%,#10131f)}
+.arv svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none}
+.arv svg:active{cursor:grabbing}
+.arv-topo{position:absolute;inset:0 0 auto;display:flex;gap:6px;align-items:center;padding:10px 16px;background:linear-gradient(#0d0f1c,#0d0f1c00)}
+.arv-topo button{flex:none;background:none;border-color:transparent;white-space:nowrap}
+.arv-topo button.on{background:none;color:inherit;border-radius:0;border-bottom:2px solid var(--ac)}
+.arv button:disabled{opacity:.4;cursor:default}
+.arv-info{position:absolute;top:66px;left:20px;width:330px;max-width:calc(100% - 40px);pointer-events:none}
+.arv-info input,.arv-info select,.arv-info button{pointer-events:auto}
+.arv-info small,.arv-pontos small{letter-spacing:.14em;color:var(--mut);font-weight:700}
+.arv-info h1{font-size:2rem;overflow-wrap:anywhere}
+.arv-info p{margin:4px 0 8px;color:var(--mut)}
+.arv-info .row{flex-wrap:nowrap}
+.arv-info input{flex:1}
+.arv-vazia{position:absolute;top:50%;left:0;right:0;text-align:center;color:var(--mut);font-size:1.1rem;pointer-events:none}
+.arv-pe{position:absolute;left:20px;bottom:16px;display:flex;flex-wrap:wrap;gap:2px 16px;max-width:380px;font-size:.88rem;pointer-events:none}
+.arv-pe small{width:100%;color:var(--mut)}
+.arv-pontos{position:absolute;right:76px;bottom:16px;display:flex;gap:12px;align-items:center;background:#12152a;border:1px solid var(--line);border-radius:8px;padding:8px 14px}
+.arv-pontos strong{font-size:1.4rem;min-width:28px;text-align:center}
+.arv-zoom{position:absolute;right:16px;bottom:16px;display:flex;flex-direction:column;gap:4px}
+.arv-zoom button{width:44px;height:44px;padding:0;font-size:1.2rem}
+.lig path{fill:none;stroke:#565d8c;stroke-width:3}
+.lig .livre{stroke:#a9b0dc}
+.lig .on{stroke:var(--ac);stroke-width:4}
+.no{cursor:pointer;outline:none}
+.no .base{fill:#171a30}
+.no .aro{fill:none;stroke:var(--no);stroke-width:3}
+.no.on .base{fill:var(--no)}
+.no.on .aro{stroke:#fff}
+.no.livre .aro{filter:drop-shadow(0 0 7px var(--no))}
+.no.preso .aro{stroke:#626a94;stroke-dasharray:5 5}
+.no.preso .ic{opacity:.45}
+.no.fora .base{fill:#171a30}
+.no.fora .aro,.no.fora .ic,.no.fora .nome{opacity:.2}
+.no.fora>g{display:none}
+.no:focus-visible .aro{stroke:#fff;stroke-width:6}
+.no text{text-anchor:middle;fill:#eceefb;font:700 14px "Alegreya Sans",sans-serif}
+.no .ic{font-size:27px}
+.no .selo{fill:#0d0f1c;stroke:#626a94}
+.no .st{font-size:13px}
+.no .nome{font-size:16px;paint-order:stroke;stroke:#14172b;stroke-width:4px}
+dialog:has(.ramo){width:min(560px,94vw)}
+.ramo h3{margin:14px 0 6px;font-size:1.05rem}
+.ramo ul{margin:0;padding-left:20px}
+.ramo .texto{white-space:pre-wrap;overflow-wrap:anywhere}
+.pais{display:flex;flex-wrap:wrap;gap:4px 14px;max-height:130px;overflow:auto;margin-bottom:8px}
+.efeito{border:1px solid var(--line);border-radius:8px;padding:8px 8px 2px;margin-bottom:8px}
+.efeito select{max-width:100%}
+@media(max-width:700px){.arv-topo{gap:0;padding:8px 4px}.arv-topo .tx{display:none}.arv-info{top:56px;left:12px;max-width:calc(100% - 24px)}.arv-info h1{font-size:1.5rem}.arv-pe{left:12px;bottom:78px;max-width:260px;font-size:.8rem}.arv-pontos{right:auto;left:12px;bottom:12px}}
+#log{z-index:30}
+/* Árvore de Ordem Paranormal */
+.arv-caixas{position:absolute;right:76px;bottom:16px;display:flex;gap:8px}
+.arv-caixas .arv-pontos{position:static}
+.arv-op{position:absolute;top:calc(50% + 34px);left:0;right:0;text-align:center;pointer-events:none}
+.arv-op button{pointer-events:auto}
+.no.op.preso .aro{stroke:var(--no);stroke-dasharray:none;opacity:.55}
+.no.op.longe{opacity:.3}
+.opcoes section[hidden],.opcao[hidden]{display:none}
+.opcao{display:block;width:100%;text-align:left;margin-bottom:6px;white-space:normal}
+.opcao strong,.opcao span,.opcao em{display:block}
+.opcao span{font-weight:400;font-size:.92rem;color:var(--mut)}
+.opcao small{color:var(--mut);font-weight:400}
+.opcao em{font-style:normal;font-size:.88rem;color:#e39a6f}
+.opcao.falta strong{opacity:.65}
+.oper{max-height:230px}
+.oper small{color:var(--mut)}
+@media(max-width:700px){.arv-caixas{right:auto;left:12px;bottom:12px;flex-direction:column}.arv-caixas .arv-pontos{gap:8px;padding:6px 10px}.arv:has(.arv-caixas>:nth-child(2)) .arv-pe{bottom:130px}}

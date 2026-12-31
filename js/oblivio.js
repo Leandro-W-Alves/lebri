@@ -80,11 +80,11 @@ const n=S.criatura?ameaca().resta:preso(ob().arr,1,20),dados=Array.from({length:
 const tira=g.reduce((t,x)=>t+Math.max(0,x),0),pe=S.criatura?0:g.reduce((t,x)=>t+Math.max(0,-x),0);
 rolou(`${nome}: reduz ${tira} de Proteção${pe?` e você sofre ${pe} PE`:""} (dados: ${dados.join(", ")}; ${rotuloZona()})`);
 }
-function danoObl(nome,formula=""){
+function danoObl(nome,formula="",ex=0){
 const dor=aspecto("Dor"),m=/^(?:(\d{1,2})d(\d{1,4}))?([+-]?\d+)?$/i.exec(String(formula).replace(/\s/g,""));
 if(!m||m[2]==="0")return say("Escreva o dano assim: 2d6+3. A Dor é somada sozinha.");
 const d=Array.from({length:+m[1]||0},()=>rnd(+m[2]));
-rolou(`${nome}: ${d.reduce((s,t)=>s+t,0)+(+m[3]||0)+dor} PE (${d.length?`dados: ${d.join(", ")}; `:""}Dor +${dor})`);
+rolou(`${nome}: ${d.reduce((s,t)=>s+t,0)+(+m[3]||0)+dor+ex} PE (${d.length?`dados: ${d.join(", ")}; `:""}Dor +${dor}${ex?`; árvore ${sinal(ex)}`:""})`);
 }
 
 // ---------- Blocos ----------

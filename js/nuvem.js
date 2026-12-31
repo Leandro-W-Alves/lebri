@@ -90,7 +90,7 @@ vistos=locais();gravarMeta();
 if(mudou){save();redesenhar()}
 }
 function redesenhar(){
-if(pagina==="ficha"&&!["fichas","modelos","criaturas","modelosCriatura"].some(l=>DB[l].includes(S))){pagina=S.criatura?"bestiario":"personagens";return mostrar()}
+if((pagina==="ficha"||pagina==="arvore")&&!["fichas","modelos","criaturas","modelosCriatura"].some(l=>DB[l].includes(S))){pagina=S.criatura?"bestiario":"personagens";return mostrar()}
 if(pagina==="campanha")return atualizar();
 const e=document.activeElement;if(e?.closest?.("#app")&&e.matches("input:not([type=file]),textarea,select"))return;
 if(pagina==="sistemas"&&sisAba!=="notas")return repintar();
