@@ -1,8 +1,8 @@
 // Navegação entre as áreas. Carregado por último: é ele que inicia o site
 const MENU={inicio:["🏠","Início"],personagens:["🧙","Personagens"],campanhas:["🗺️","Campanhas"],bestiario:["🐉","Bestiário"],sistemas:["📘","Sistemas"],perfil:["👤","Meu perfil"]};
-const AREAS={inicio,personagens,modelos,ficha:render,campanhas,campanha:campanhas,bestiario,sistemas,perfil};
+const AREAS={inicio,personagens,modelos,modeloscriatura:()=>modelos(true),ficha:render,campanhas,campanha:campanhas,bestiario,sistemas,perfil};
 function menu(){
-const n=document.getElementById("nav"),atual=pagina==="ficha"||pagina==="modelos"?"personagens":pagina==="campanha"?"campanhas":pagina;n.className=DB.fechado?"fechado":"";
+const n=document.getElementById("nav"),atual=pagina==="modeloscriatura"||(pagina==="ficha"&&S.criatura)?"bestiario":pagina==="ficha"||pagina==="modelos"?"personagens":pagina==="campanha"?"campanhas":pagina;n.className=DB.fechado?"fechado":"";
 n.hidden=pagina==="inicio";
 n.innerHTML=`<button class="menu" data-a="menu" title="Recolher menu">☰</button><div class="marca">Forja de Fichas</div>`+Object.entries(MENU).map(([k,[i,t]])=>`${k==="sistemas"?"<hr>":""}<button class="${k===atual?"on":""}" data-a="nav" data-v="${k}" title="${t}">${i} <span class="tx">${t}</span></button>`).join("");
 }
@@ -29,6 +29,7 @@ if(["nav","novo","abrir","dup","apagar","menu"].includes(a))return navegar(b);
 if(a.startsWith("sis-"))return sisClick(b);
 if(a.startsWith("c-"))return campClick(b);
 if(a.startsWith("m-"))return modeloClick(b);
+if(a.startsWith("b-"))return bestiarioClick(b);
 if(a.startsWith("p-"))return perfilClick(b);
 if(a.startsWith("f-"))return fichaClick();
 acaoFicha(b);

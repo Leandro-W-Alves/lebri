@@ -2,7 +2,7 @@
 // Cada ficha, modelo, campanha e anotação vira um documento em usuarios/{uid}/itens/{tipo_id},
 // com o conteúdo em texto JSON e a hora da edição ("em"). Entre duas versões, vale a mais recente.
 const SDK="https://www.gstatic.com/firebasejs/13.5.1/";
-const CH_NUVEM="forja-nuvem-v1",COLS={ficha:"fichas",modelo:"modelos",campanha:"campanhas",nota:"notas"};
+const CH_NUVEM="forja-nuvem-v1",COLS={ficha:"fichas",modelo:"modelos",campanha:"campanhas",nota:"notas",criatura:"criaturas",modelocriatura:"modelosCriatura"};
 // estado: semconfig, arquivo, carregando, fora, dentro ou erro
 let conta={estado:"carregando",user:null,aviso:""};
 // meta.itens[chave]={em: versão já sincronizada, sujo: hora da edição ainda não enviada, apagado}
@@ -70,7 +70,7 @@ const col=COLS[tipo];if(!col)return false;
 const velho=DB[col].find(o=>o.id===id);
 if(d.apagado){if(!velho)return false;DB[col]=DB[col].filter(o=>o!==velho);if(rede.id===id)desligar();return true}
 let n=JSON.parse(d.json);
-if(tipo==="ficha"||tipo==="modelo")n={...structuredClone(base),...n};
+if(!["campanha","nota"].includes(tipo))n={...structuredClone(base),...n};
 if(tipo==="campanha")n={jogadores:[],fichas:[],meus:[],mundo:"",agenda:[],combate:[],rolagens:[],...(n.papel==="mestre"?{}:velho),...n};
 n.id=id;if(velho)trocar(velho,n);else DB[col].push(n);
 return true;
@@ -80,6 +80,8 @@ marcar();let mudou=false;
 for(const [k,d] of lista){
 const it=meta.itens[k]=meta.itens[k]||{};
 if(!(d.em>(it.em||0)))continue;
+// item de uma versão mais nova do site: deixa para quando este navegador atualizar
+if(k!=="perfil_eu"&&!COLS[k.slice(0,k.indexOf("_"))]){delete meta.itens[k];continue}
 if(it.sujo>d.em)continue;
 if(it.sujo!==d.em)try{mudou=aplicar(k,d)||mudou}catch(e){console.warn("Item ilegível na nuvem",k,e);continue}
 it.em=d.em;delete it.sujo;if(d.apagado)it.apagado=true;else delete it.apagado;
@@ -88,7 +90,7 @@ vistos=locais();gravarMeta();
 if(mudou){save();redesenhar()}
 }
 function redesenhar(){
-if(pagina==="ficha"&&!DB.fichas.includes(S)&&!DB.modelos.includes(S)){pagina="personagens";return mostrar()}
+if(pagina==="ficha"&&!["fichas","modelos","criaturas","modelosCriatura"].some(l=>DB[l].includes(S))){pagina=S.criatura?"bestiario":"personagens";return mostrar()}
 if(pagina==="campanha")return atualizar();
 const e=document.activeElement;if(e?.closest?.("#app")&&e.matches("input:not([type=file]),textarea,select"))return;
 if(pagina==="sistemas"&&sisAba!=="notas")return repintar();
@@ -158,3 +160,5 @@ localStorage.setItem("forja-fichas-v2",JSON.stringify({fichas:[],fechado:DB.fech
 location.reload();return true;
 }
 vistos=locais();
+// consta como recebido mas não está aqui (ex.: veio antes de o site conhecer o tipo): busca de novo
+for(const [k,it] of Object.entries(meta.itens))if(!it.sujo&&!it.apagado&&!(k in vistos))delete meta.itens[k];

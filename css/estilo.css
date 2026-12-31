@@ -117,3 +117,20 @@ nav[hidden]{display:none}
 label.btn{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:5px 8px}
 label.btn:hover{border-color:var(--ac)}
 .perfil{max-width:560px}
+/* Bestiário */
+.lista .card[hidden]{display:none}
+.criatura .rotulo{width:150px}
+.ataque{border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:8px}
+.criatura [data-id=nivel] .rotulo{width:70px}
+/* Oblívio */
+.obl [data-id=nivel] .rotulo{width:145px}
+.obl [data-id=ident] .rotulo{width:100px}
+.barras{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px 18px;margin-bottom:10px}
+.total{min-width:28px;text-align:center;font-size:1.15rem}
+.con{flex-wrap:nowrap}
+.con input[type=checkbox]{width:24px;height:24px;flex:none}
+.con .num{width:52px}
+.obl .cab .cab-e{width:auto}
+.obl h3{margin:14px 0 6px;font-size:1.05rem}
+.medio{width:120px}
+.alerta{color:#e0604c;font-weight:700}

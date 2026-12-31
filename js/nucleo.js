@@ -8,7 +8,7 @@ bars:[{n:"Vida",v:10,m:10,c:"#c0392b"},{n:"Esforço",v:10,m:10,c:"#d4a017"}],
 defs:[{n:"Condição de defesa",v:0}],
 skills:[sk("Luta","Força"),sk("Reflexo","Agilidade"),sk("Pontaria","Agilidade"),sk("Resistência","Vigor"),sk("Habilidade","Habilidade"),sk("Vontade","Vigor"),sk("Conhecimento","Inteligência")],
 moedas:[{n:"Moeda principal",v:0,q:0}],
-nivel:{n:"Nível",v:""},layout:{},ocultos:[],itens:[],armas:[],habs:[],transf:[],passivas:[],arvore:[],desc:""};
+nivel:{n:"Nível",v:""},layout:{},ocultos:[],blocos:[],itens:[],armas:[],habs:[],transf:[],passivas:[],arvore:[],desc:""};
 let S=structuredClone(base);
 const migrar=()=>{if(S.sis==="d20")S.sis="as";if(S.sis==="soma"){S.sis="gather";S.dado="6"}};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
