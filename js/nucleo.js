@@ -23,9 +23,10 @@ let pagina="inicio";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 // nuvem.js troca aoSalvar para enviar as mudanças à conta
 let aoSalvar=()=>{};
-const save=()=>{aoSalvar();try{localStorage.setItem("forja-fichas-v2",JSON.stringify(DB))}catch(e){say("Não consegui salvar neste navegador. Use Exportar.")}};
-const say=t=>{const l=document.getElementById("log");l.textContent=t;l.style.display="block";clearTimeout(say.t);say.t=setTimeout(()=>l.style.display="none",6000)};
+const save=()=>{aoSalvar();queueMicrotask(atualizarProjecao);return gravarColecao()};
+const say=t=>{const l=document.getElementById("log");(janela.open?janela:document.body).append(l);l.textContent=t;l.style.display="block";clearTimeout(say.t);say.t=setTimeout(()=>l.style.display="none",6000)};
 const janela=document.createElement("dialog");document.body.append(janela);
-function modal(h){janela.innerHTML=`<form method="dialog">${h}<p><button>Cancelar</button></p></form>`;janela.showModal()}
+janela.addEventListener("close",()=>{const l=janela.querySelector("#log");if(l)document.body.append(l)});
+function modal(h){const l=janela.querySelector("#log");if(l)document.body.append(l);janela.innerHTML=`<form method="dialog">${h}<p><button>Cancelar</button></p></form>`;janela.showModal()}
 const bt=(a,t,i="",cls="")=>`<button type="button" class="${cls}" data-a="${a}" data-i="${esc(i)}">${t}</button>`;
 janela.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.tagName==="INPUT"){e.preventDefault();janela.querySelector("button.on[type=button]:not(.largo)")?.click()}});

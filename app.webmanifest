@@ -1,0 +1,15 @@
+{
+  "name": "LebriFichas",
+  "short_name": "Lebri",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#14283e",
+  "theme_color": "#14283e",
+  "icons": [
+    {
+      "src": "forja.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

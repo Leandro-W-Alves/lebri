@@ -18,7 +18,8 @@ const t=JSON.stringify(c);if(t.length<700000)return t;
 return JSON.stringify({...c,fichas:c.fichas.map(f=>({...f,foto:""})),jogadores:c.jogadores.map(j=>({...j,foto:""}))});
 }
 function locais(){
-const r={perfil_eu:JSON.stringify(DB.eu)};
+const r={perfil_eu:JSON.stringify(DB.eu),preferencias_eu:JSON.stringify({favoritos:DB.favoritos||[],recentes:DB.recentes||[],dadosFav:DB.dadosFav||[],modoPdf:DB.modoPdf||"pagina"})};
+for(const k of ["versoes","lixeira"])for(const x of DB[k]||[])r[k+"_"+x.em+"-"+x.f.id]=JSON.stringify(x);
 for(const [tipo,col] of Object.entries(COLS))for(const o of DB[col])r[tipo+"_"+o.id]=tipo==="campanha"?textoCampanha(o):JSON.stringify(o);
 return r;
 }
@@ -47,7 +48,7 @@ const itens=fb.F.collection(fb.db,"usuarios",conta.user.uid,"itens");let falha=f
 for(const k of Object.keys(meta.itens)){
 const it=meta.itens[k],em=it?.sujo;if(!em)continue;
 const novo={tipo:k.slice(0,k.indexOf("_")),json:it.apagado?"":vistos[k]||"",apagado:!!it.apagado,em};
-if(novo.json.length>950000){grandes.push(k);continue}
+if(new TextEncoder().encode(novo.json).length>950000){grandes.push(k);continue}
 try{
 const ref=fb.F.doc(itens,k);
 const outro=await fb.F.runTransaction(fb.db,async t=>{const s=await t.get(ref);if(s.exists()&&s.data().em>em)return s.data();t.set(ref,novo);return null});
@@ -65,7 +66,16 @@ if(Object.keys(meta.itens).some(k=>meta.itens[k].sujo&&!grandes.includes(k)))age
 function trocar(o,novo){for(const k in o)delete o[k];Object.assign(o,novo)}
 function aplicar(k,d){
 const tipo=k.slice(0,k.indexOf("_")),id=k.slice(k.indexOf("_")+1);
-if(tipo==="perfil"){if(!d.apagado){const p=JSON.parse(d.json);DB.eu={id:txt(p.id,40)||DB.eu.id,nome:txt(p.nome,40),foto:img(p.foto)}}return true}
+if(tipo==="preferencias"){
+if(!d.apagado){const p=JSON.parse(d.json);DB.favoritos=lista(p.favoritos).map(String);DB.recentes=lista(p.recentes).map(String);DB.dadosFav=lista(p.dadosFav).map(x=>({exp:txt(x.exp,40),tipo:txt(x.tipo),dt:txt(x.dt)}));DB.modoPdf=p.modoPdf==="rolagem"?"rolagem":"pagina"}
+return true
+}
+if(["lixeira","versoes"].includes(tipo)){
+const itens=(DB[tipo]||[]).filter(x=>x.em+"-"+x.f.id!==id);
+if(!d.apagado){const x=JSON.parse(d.json);if(!x?.f?.id||!Number.isFinite(x.em))return false;itens.push(x)}
+DB[tipo]=itens.sort((a,b)=>b.em-a.em);return true
+}
+if(tipo==="perfil"){if(!d.apagado){const p=JSON.parse(d.json);DB.eu={id:txt(p.id,40)||DB.eu.id,nome:txt(p.nome,40),foto:img(p.foto),bio:txt(p.bio,400),sistemas:txt(p.sistemas,120)}}return true}
 const col=COLS[tipo];if(!col)return false;
 const velho=DB[col].find(o=>o.id===id);
 if(d.apagado){if(!velho)return false;DB[col]=DB[col].filter(o=>o!==velho);if(rede.id===id)desligar();return true}
@@ -81,7 +91,7 @@ for(const [k,d] of lista){
 const it=meta.itens[k]=meta.itens[k]||{};
 if(!(d.em>(it.em||0)))continue;
 // item de uma versão mais nova do site: deixa para quando este navegador atualizar
-if(k!=="perfil_eu"&&!COLS[k.slice(0,k.indexOf("_"))]){delete meta.itens[k];continue}
+if(!/^(perfil|preferencias|versoes|lixeira)_/.test(k)&&!COLS[k.slice(0,k.indexOf("_"))]){delete meta.itens[k];continue}
 if(it.sujo>d.em)continue;
 if(it.sujo!==d.em)try{mudou=aplicar(k,d)||mudou}catch(e){console.warn("Item ilegível na nuvem",k,e);continue}
 it.em=d.em;delete it.sujo;if(d.apagado)it.apagado=true;else delete it.apagado;
@@ -128,8 +138,8 @@ if(primeira){say("Conta conectada. Seus dados estão sendo salvos na nuvem.");re
 if(pendentes())agendar(500);statusNuvem();
 },e=>{conta.aviso=erroNuvem(e);statusNuvem()});
 }
-const contaMudou=()=>{if(pagina==="perfil"||pagina==="inicio")mostrar()};
-function statusNuvem(){const s=document.getElementById("nuvem");if(s)s.textContent=textoNuvem()}
+const contaMudou=()=>{estadoVisual();if(pagina==="perfil"||pagina==="inicio")mostrar()};
+function statusNuvem(){const s=document.getElementById("nuvem");if(s)s.textContent=textoNuvem();estadoVisual()}
 function textoNuvem(){
 if(conta.aviso)return "⚠️ "+conta.aviso;
 const n=pendentes();
@@ -150,14 +160,14 @@ fb={A,F,auth:A.getAuth(a),db:F.getFirestore(a)};fb.auth.languageCode="pt-BR";
 A.onAuthStateChanged(fb.auth,entrou);
 }catch(e){console.warn(e);conta.estado="erro";contaMudou()}
 }
-async function sairConta(forcar){
+async function sairConta(){
 marcar();
-if(!forcar&&pendentes()){await Promise.race([enviarNuvem(),new Promise(r=>setTimeout(r,10000))]);if(pendentes())return false}
-parar?.();await fb.A.signOut(fb.auth);desligar();
+if(!pronto||pendentes()){await Promise.race([enviarNuvem(),new Promise(r=>setTimeout(r,10000))]);if(!pronto||pendentes())return false}
+await filaBanco;parar?.();await fb.A.signOut(fb.auth);desligar();
 meta={itens:{}};localStorage.removeItem(CH_NUVEM);
 // os PDFs não vão para a nuvem, por isso continuam neste navegador
 localStorage.setItem("forja-fichas-v2",JSON.stringify({fichas:[],fechado:DB.fechado,pdfs:DB.pdfs,modoPdf:DB.modoPdf}));
-location.reload();return true;
+if(bancoGrande)await registroBanco("excluir");location.reload();return true;
 }
 vistos=locais();
 // consta como recebido mas não está aqui (ex.: veio antes de o site conhecer o tipo): busca de novo

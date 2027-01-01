@@ -1,0 +1,287 @@
+[data-t="bosque"] {
+  --bg: #0c211e;
+  --card: #15302b;
+  --ink: #f1faeb;
+  --line: #34554c;
+  --mut: #acd2bc;
+  color-scheme: dark;
+}
+[data-t="tinta"] {
+  --bg: #eadbbe;
+  --card: #fff5dc;
+  --ink: #432f20;
+  --line: #ceb78d;
+  --mut: #705737;
+}
+[data-t="abismo"] {
+  --bg: #130f20;
+  --card: #221c35;
+  --ink: #f4ecff;
+  --line: #493659;
+  --mut: #c4b1d8;
+  color-scheme: dark;
+}
+.portal {
+  max-width: 1040px;
+  margin: 4vh auto;
+}
+.hero {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 85% 70%, #22757566, transparent 45%),
+    linear-gradient(120deg, #101934, #183951);
+  padding: clamp(24px, 5vw, 64px);
+  border-radius: 22px;
+  color: #f4f4ff;
+  border: 1px solid #3c5c71;
+}
+.hero:after,
+.hero:before {
+  content: "✧";
+  position: absolute;
+  right: 6%;
+  top: 50%;
+  transform: translateY(-50%) rotate(15deg);
+  color: #f9cd805e;
+  border: 1px solid #e6bd745c;
+  line-height: 1;
+  text-align: center;
+  width: 1.2em;
+  height: 1.2em;
+  font: clamp(140px, 21vw, 290px)/1.16 Georgia;
+  border-radius: 50%;
+  z-index: -1;
+}
+.hero:after {
+  transform: translateY(-50%) rotate(60deg) scale(0.75);
+  border-style: dashed;
+}
+.hero small {
+  letter-spacing: 0.22em;
+  color: #f3c987;
+}
+.hero h1 {
+  font-size: clamp(2rem, 6vw, 4.25rem);
+  line-height: 1.1;
+  margin: 14px 0;
+}
+.hero p {
+  color: #dceaf6;
+  font-size: 1.18rem;
+}
+.hero button {
+  color: white;
+  background: #17243b;
+  border-color: #607185;
+  padding: 12px 18px;
+}
+.hero button.on {
+  background: #f3cb8d;
+  color: #302317;
+  border-color: transparent;
+}
+.portal h2 {
+  margin: 26px 0 12px;
+}
+.portal .portas {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.portal .porta {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  text-align: left;
+  gap: 4px 16px;
+  padding: 24px;
+  background: var(--card);
+}
+.portal .porta:hover {
+  border-color: #c49b60;
+  box-shadow: 0 4px 20px #0002;
+}
+.portal .simbolo {
+  grid-row: span 2;
+  font-size: 2rem;
+}
+.portal .porta small {
+  overflow-wrap: anywhere;
+}
+.dupla {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+.campos,
+.campos label {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.campos input,
+.campos select,
+.card progress {
+  width: 100%;
+  min-width: 0;
+}
+.campos input,
+.campos select {
+  padding: 10px;
+}
+.campos label {
+  margin-bottom: 8px;
+}
+.card progress {
+  accent-color: #56bfa9;
+  height: 10px;
+  margin: 10px 0;
+}
+.emvez {
+  outline: 2px solid #d7af68;
+}
+.rolamapa {
+  overflow: auto;
+  background: #101627;
+  max-height: 75vh;
+}
+.rolamapa:fullscreen {
+  max-height: none;
+}
+.tabuleiro {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+  background-size: 100% 100%;
+  aspect-ratio: 3/2;
+  min-width: 440px;
+}
+.tabuleiro button {
+  border-radius: 0;
+  border: 1px solid #ffffff33;
+  background: #a8cbff0a;
+  padding: 0;
+  position: relative;
+  min-width: 0;
+}
+.tabuleiro button:hover {
+  background: #c2ffff33;
+}
+.tabuleiro button.coberta {
+  background: #080c14;
+}
+.tabuleiro span {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  inset: 8%;
+  background: #205961;
+  color: #fff;
+  border-radius: 50%;
+  border: 2px solid #90e0ce;
+  font-weight: bold;
+  pointer-events: none;
+}
+.tabuleiro span.ativo {
+  background: #923d2d;
+  border-color: #ffda81;
+}
+.textoQ {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+:focus-visible {
+  outline: 3px solid #da9b38;
+  outline-offset: 2px;
+}
+dialog {
+  max-height: 90dvh;
+  overflow: auto;
+}
+#log {
+  pointer-events: none;
+}
+@media (max-width: 780px) {
+  .portal .portas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .portal .porta {
+    display: flex;
+    text-align: center;
+    padding: 16px 4px;
+    gap: 6px;
+  }
+  .portal .porta strong {
+    font-size: 1.12rem;
+  }
+  .portal {
+    margin: 0;
+  }
+  .dupla {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hero:after,
+  .hero:before {
+    opacity: 0.32;
+  }
+  nav button,
+  .portal button,
+  .campos button,
+  .tabs button {
+    min-height: 44px;
+  }
+  .row input,
+  .row select,
+  .campos select {
+    max-width: 100%;
+  }
+  .tabs {
+    flex-wrap: nowrap;
+    overflow: auto;
+  }
+  .tabs button {
+    flex: none;
+  }
+}
+.row.tabs {
+  justify-content: flex-start;
+}
+
+.projecao {
+  padding: 2vw;
+}
+.projecao .tabuleiro {
+  width: 100% !important;
+  pointer-events: none;
+}
+.projecao.retrato {
+  background: transparent;
+}
+.retrato .face {
+  width: 90px;
+  height: 90px;
+}
+.retrato .card {
+  max-width: 540px;
+  margin: auto;
+}
+
+.tabuleiro button.atingida {
+  background: #ff833986;
+  border: 1px solid #ffbd68;
+}
+
+#erroLocal {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #891f24;
+  color: white;
+  padding: 14px;
+  z-index: 9999;
+}
+[data-item][hidden] {
+  display: none;
+}

@@ -77,10 +77,6 @@ header,.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom
 .grid .card{min-width:0;overflow-wrap:anywhere}
 .card .row>*{max-width:100%}
 .card .row .grow{flex:1 1 80px}
-.attrs{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
-.hex{width:120px;text-align:center}
-.hex button.die{width:84px;height:92px;border:0;background:var(--ac);color:#fff;font:700 2rem Alegreya,serif;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
-.hex input{width:100%;text-align:center}
 .bar{height:14px;background:var(--line);border-radius:8px;overflow:hidden;margin-bottom:6px}
 .bar i{display:block;height:100%}
 .face{width:72px;height:72px;border-radius:50%;object-fit:cover;border:2px solid var(--ac);display:grid;place-items:center}

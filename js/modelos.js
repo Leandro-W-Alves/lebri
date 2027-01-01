@@ -28,7 +28,7 @@ const layout={},blocos=limpaBlocos(d.blocos,soEstrutura);
 for(const id of [...Object.keys(PADRAO),...blocos.map(b=>b.id)]){const p=d.layout?.[id];if(!Array.isArray(p)||p.length!==4)continue;
 const x=Math.max(0,Math.min(9,n(p[0])));layout[id]=[x,Math.max(0,Math.min(2000,n(p[1]))),Math.max(3,Math.min(12-x,n(p[2]))),Math.max(0,Math.min(500,n(p[3])))]}
 return {...(d.criatura&&{criatura:true}),sis,dado:d.sis==="soma"?"6":d.dado==="F"?"F":faces>=2&&faces<=1000?String(faces):"20",formula:txt(d.formula||base.formula,200),
-tema:d.tema==="claro"?"claro":"escuro",cor:cor(d.cor,base.cor),ordem:["az","bonus"].includes(d.ordem)?d.ordem:"padrao",
+tema:["claro","tinta","bosque","abismo"].includes(d.tema)?d.tema:"escuro",cor:cor(d.cor,base.cor),ordem:["az","bonus"].includes(d.ordem)?d.ordem:"padrao",
 nivel:{n:txt(d.nivel?.n??"Nível"),v:soEstrutura?"":txt(d.nivel?.v)},
 ident:itens("ident").map(x=>({n:txt(x?.n),t:soEstrutura?"":txt(x?.t,200)})),
 attrs:itens("attrs").map(x=>({n:txt(x?.n),v:val(x?.v,sis==="as"?10:sis==="obl"?0:1)})),
@@ -63,7 +63,7 @@ u.href=url;u.download=nome.replace(/[\\/:*?"<>|]/g,"-")+".modelo.json";u.click()
 function modelos(cri=false){
 const meus=DB[colModelos(cri)];
 const resumo=d=>`${SIS[d.sis]||SIS.rk}, ${dn(d.dado||"20")}<br>${d.attrs.length} atributos, ${d.skills.length} ${cri?"testes":"perícias"}`;
-const cartao=(v,nome,d,botoes)=>`<article class="card"><h2>${esc(nome)}</h2><p class="info">${resumo(d)}</p><div class="row">${bt("m-usar",cri?"Criar criatura":"Criar ficha",v,"grow")}${botoes}</div></article>`;
+const cartao=(v,nome,d,botoes)=>`<article class="card"><h2>${esc(nome)}</h2><p class="info">${resumo(d)}${d.credito?"<br>"+esc(d.credito)+" · "+esc(d.versaoPacote):""}</p><div class="row">${bt("m-usar",cri?"Criar criatura":"Criar ficha",v,"grow")}${botoes}</div></article>`;
 document.getElementById("app").innerHTML=`<header><button data-a="nav" data-v="${cri?"bestiario":"personagens"}">← Voltar</button><h1 class="grow">Modelos${cri?" de criatura":""}</h1><label class="btn">Importar modelo <input type="file" id="impm" accept=".json" hidden></label>${bt("m-novo","+ Criar modelo")}</header>
 <h2>Meus modelos</h2>`+(meus.length?`<div class="lista">${meus.map(m=>{const v="m:"+m.id;return cartao(v,m.modelo||"Modelo sem nome",m,bt("m-editar","Editar",v)+bt("m-exp","Exportar",v)+bt("m-copiar","Duplicar",v)+bt("m-apagar","Excluir",v))}).join("")}</div>`:`<p class="card vazio">Nenhum modelo seu ainda. Use “+ Criar modelo” ou importe o arquivo que alguém enviou.</p>`)+
 `<h2 class="secao">Modelos do site</h2><div class="lista">${Object.entries(prontos(cri)).map(([k,m])=>cartao(k,m.nome,{...base,...m.dados()},bt("m-copiar","Personalizar",k))).join("")}</div>`;

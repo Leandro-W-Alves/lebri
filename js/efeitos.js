@@ -22,6 +22,7 @@ return (Array.isArray(v)?v.slice(0,500):[]).map(x=>{
 const r={n:txt(x?.n,130),t:txt(x?.t,20000)},c=x?.cu;
 if(vivo&&/^n[a-z0-9]{1,30}$/.test(x?.no))r.no=x.no;
 if(l==="habs"&&c&&typeof c==="object")r.cu={b:txt(c.b),q:preso(c.q,0,9999),r:txt(c.r,40)};
+if(l==='passivas'&&x?.regra){r.regra={b:txt(x.regra.b),c:limitarMesa(x.regra.c),t:limitarMesa(x.regra.t,99)||1};if(vivo)r.restante=limitarMesa(x.restante,99)||r.regra.t}
 if(LIMITE_EF[l]){
 const ef=limpaEfeitos(x?.ef).filter(e=>TIPOS_ATIVOS.includes(e.tp)).slice(0,LIMITE_EF[l]);if(ef.length)r.ef=ef;
 if(vivo&&x?.on===true&&!(l==="transf"&&transf)){transf=true;r.on=true;r.k=/^k[a-z0-9]{1,30}$/.test(x.k)?x.k:"k"+uid();r.ap=limpaEfeitos(x.ap)}
@@ -71,9 +72,11 @@ janela.close();save();return render();
 if(!x)return;
 if(a==="x-liga"){
 if(ehModelo())return;
+if(!x.on&&x.regra&&!pagarRegra(x))return;
 const outra=l==="transf"&&!x.on&&S.transf.find(o=>o.on);
 x.on?desligarAtivo(x):ligarAtivo(l,x);
 const sem=x.on?(x.ef||[]).length-x.ap.length:0;save();render();
+if(x.regra&&janela.open)painelRegras();
 if(outra||sem)say([outra&&`${outra.n||"A outra transformação"} foi desativada: só uma fica ativa por vez.`,sem&&`${sem} bônus sem alvo na ficha. Confira em ⚙ Bônus.`].filter(Boolean).join(" "));
 return;
 }
