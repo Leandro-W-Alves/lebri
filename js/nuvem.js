@@ -13,7 +13,9 @@ const pendentes=()=>Object.values(meta.itens).filter(x=>x.sujo).length;
 
 function textoCampanha(c){
 // o jogador recebe o resto do mestre ao conectar
-if(c.papel!=="mestre")return JSON.stringify({id:c.id,codigo:c.codigo,nome:c.nome,foto:c.foto,papel:c.papel,meus:c.meus||[],pid:c.pid||"",privada:!!c.privada});
+if(c.papel!=="mestre")return JSON.stringify({id:c.id,codigo:c.codigo,nome:c.nome,foto:c.foto,papel:c.papel,meus:c.meus||[],pid:c.pid||"",privada:!!c.privada,mpub:c.mpub||"",fora:c.fora||""});
+// as fichas completas dos jogadores ficam só no navegador do mestre
+c={...c,fichas:c.fichas.map(({f,...r})=>r)};
 const t=JSON.stringify(c);if(t.length<700000)return t;
 return JSON.stringify({...c,fichas:c.fichas.map(f=>({...f,foto:""})),jogadores:c.jogadores.map(j=>({...j,foto:""}))});
 }
@@ -82,6 +84,7 @@ if(d.apagado){if(!velho)return false;DB[col]=DB[col].filter(o=>o!==velho);if(red
 let n=JSON.parse(d.json);
 if(!["campanha","nota"].includes(tipo))n={...structuredClone(base),...n};
 if(tipo==="campanha")n={jogadores:[],fichas:[],meus:[],mundo:"",agenda:[],combate:[],rolagens:[],...(n.papel==="mestre"?{}:velho),...n};
+if(tipo==="campanha"&&n.papel==="mestre"&&velho)n.fichas=n.fichas.map(f=>({...f,f:velho.fichas.find(x=>x.id===f.id)?.f}));
 n.id=id;if(velho)trocar(velho,n);else DB[col].push(n);
 return true;
 }

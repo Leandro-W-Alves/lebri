@@ -1,13 +1,14 @@
 // Navegação entre as áreas. Carregado por último: é ele que inicia o site
 const MENU={inicio:["🏠","Início"],personagens:["🧙","Personagens"],campanhas:["🗺️","Campanhas"],bestiario:["🐉","Bestiário"],sistemas:["📘","Sistemas"],oficina:["⚒","Oficina"],perfil:["👤","Meu perfil"]};
-const AREAS={oficina,inicio,personagens,modelos,arvore:telaArvore,modeloscriatura:()=>modelos(true),ficha:render,campanhas,campanha:campanhas,bestiario,sistemas,perfil};
+const AREAS={oficina,inicio,personagens,modelos,arvore:telaArvore,modeloscriatura:()=>modelos(true),ficha:render,campanhas,campanha:campanhas,fichacamp:verFicha,bestiario,sistemas,perfil};
 function menu(){
-const n=document.getElementById("nav"),atual=pagina==="modeloscriatura"||(pagina==="ficha"&&S.criatura)?"bestiario":["ficha","modelos","arvore"].includes(pagina)?"personagens":pagina==="campanha"?"campanhas":pagina;n.className=DB.fechado?"fechado":"";
+const n=document.getElementById("nav"),atual=pagina==="modeloscriatura"||(pagina==="ficha"&&S.criatura)?"bestiario":["ficha","modelos","arvore"].includes(pagina)?"personagens":["campanha","fichacamp"].includes(pagina)?"campanhas":pagina;n.className=DB.fechado?"fechado":"";
 menuVisual(n,atual);
 }
 function mostrar(){
 menu();esconder();
 if(pagina!=="ficha"){obs.disconnect();document.getElementById("app").className=""}
+pintarPainel();
 AREAS[pagina]();
 }
 function navegar(b){
@@ -25,6 +26,8 @@ document.addEventListener("click",e=>{
 const b=e.target.closest("[data-a]");if(!b)return;
 const {a}=b.dataset;
 if(["nav","novo","abrir","dup","apagar","menu"].includes(a))return navegar(b);
+if(pagina==="fichacamp"&&a==="aba"){vista.aba=b.dataset.v;return verFicha()}
+if(a.startsWith("tr-"))return acaoTempoReal(b);
 if(a.startsWith("link-"))return acaoLink(b);
 if(a==="pac-novo")return painelPacote();
 if(a==="pac-exp")return exportarPacote();

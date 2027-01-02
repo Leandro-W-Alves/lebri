@@ -95,7 +95,7 @@ const bloco=id=>`<section class="card" data-id="${esc(id)}"><div class="mv" titl
 app.innerHTML=`
 <header>
 ${mod?`<button data-a="nav" data-v="${cri?"modeloscriatura":"modelos"}">← Voltar</button><h1>Modelo</h1><input class="grow nome-modelo" data-k="modelo" value="${esc(S.modelo)}" maxlength="60" aria-label="Nome do modelo" placeholder="Nome do modelo">`:`<button data-a="nav" data-v="${cri?"bestiario":"personagens"}">← Voltar</button><h1 class="grow">${esc(S.nome||(cri?"Criatura":"Ficha"))}</h1>
-<button class="on" data-a="jogo">${S.jogo?`Editar ${cri?"criatura":"ficha"}`:"Modo de jogo"}</button>`}
+<button class="on" data-a="jogo">${S.jogo?`Editar ${cri?"criatura":"ficha"}`:"Modo de jogo"}</button>${chipMesa()}`}
 ${mod||cri?"":bt("of-ficha","Ferramentas")+bt("inv-abrir","Mochila e receitas")+bt("reg-abrir","Regras por turno")+bt("of-copia","Salvar versão")+bt("ses-retrato","Projetar retrato")+bt("ses-plano","Simular em cópia")}${bt("link-gerar","Compartilhar por link")}<select data-k="tema" aria-label="Tema">${opt("escuro","Escuro",S.tema)}${opt("claro","Claro",S.tema)}${opt("bosque","Bosque",S.tema)}${opt("tinta","Pergaminho",S.tema)}${opt("abismo","Abismo",S.tema)}</select>
 <input type="color" data-k="cor" value="${esc(S.cor)}" title="Cor">
 ${cri?"":bt("t-abrir",`✧ Árvore${S.skt?.nos?.length?` (${S.skt.nos.filter(n=>n.on).length}/${S.skt.nos.length})`:""}`)}${bt("novobloco","+ Criar bloco","","ed")}<button class="ed" data-a="reset">Restaurar layout</button>${mod?bt("m-exp","Exportar modelo")+bt("m-usar",cri?"Criar criatura":"Criar ficha","m:"+S.id,"on"):`${bt("m-daficha","Usar como modelo")}<button data-a="exp">Exportar</button>${cri?"":`<label class="btn">Importar <input type="file" id="imp" accept=".json" hidden></label>`}`}

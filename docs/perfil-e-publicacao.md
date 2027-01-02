@@ -33,7 +33,7 @@ service cloud.firestore {
 
 ## Links
 
-1. O mestre abre Campanhas, escolhe a mesa e usa Convidar por link. Quem recebe confirma a entrada e pode usar o código como antes. O mestre precisa estar online. Quem tiver o convite possui o código.
+1. O mestre abre Campanhas, escolhe a mesa e usa Convidar por link. Quem recebe confirma o nome e entra, sem digitar código. Se já participa, o link abre a campanha direto. O mestre precisa estar online. Quem tiver o link pode entrar, por isso há Remover jogador (aba Jogadores) e Gerar novo link. Detalhes em `campanha-ao-vivo.md`.
 2. Abra uma ficha de personagem, criatura ou modelo e escolha Compartilhar por link. O link contém uma cópia compactada. Não há atualização contínua, revogação ou proteção por senha. O navegador pode manter o endereço no histórico. Sempre confira o conteúdo antes de enviar.
 3. Por padrão são omitidos retrato, descrição e itens de blocos personalizados. Outros textos, como habilidades, equipamentos e identidade, podem conter informações particulares. A opção de incluir conteúdo adicional pode exceder o limite de 24 KB compactados. Para links cortados use a exportação do arquivo.
 4. Publique o conjunto completo da aplicação, incluindo os novos scripts, o CSS e o service worker. Verifique as regras e os métodos de autenticação no projeto Firebase antes de usar dados reais. O endereço local de teste não funciona em outros aparelhos.

@@ -23,7 +23,7 @@ let pagina="inicio";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 // nuvem.js troca aoSalvar para enviar as mudanças à conta
 let aoSalvar=()=>{};
-const save=()=>{aoSalvar();queueMicrotask(atualizarProjecao);return gravarColecao()};
+const save=()=>{aoSalvar();queueMicrotask(()=>{atualizarProjecao();avisarMesa()});return gravarColecao()};
 const say=t=>{const l=document.getElementById("log");(janela.open?janela:document.body).append(l);l.textContent=t;l.style.display="block";clearTimeout(say.t);say.t=setTimeout(()=>l.style.display="none",6000)};
 const janela=document.createElement("dialog");document.body.append(janela);
 janela.addEventListener("close",()=>{const l=janela.querySelector("#log");if(l)document.body.append(l)});

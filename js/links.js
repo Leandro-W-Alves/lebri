@@ -3,7 +3,19 @@ const enderecoForja = () =>
   location.protocol === "file:"
     ? "https://leandro-w-alves.github.io/lebri/"
     : location.origin + location.pathname;
-const codigoConvite = (s) => s.trim().split("#convite=").pop().toUpperCase();
+// "CÓDIGO" ou "CÓDIGO.marca"; a marca confirma a identidade do mestre (rede.js)
+function lerConvite(s) {
+  const [codigo, marca = ""] = s.trim().split("#convite=").pop().split(".");
+  return {
+    codigo: codigo.toUpperCase(),
+    marca: /^[\w-]{16}$/.test(marca)
+      ? marca
+      : convite?.codigo === codigo.toUpperCase()
+        ? convite.marca
+        : "",
+  };
+}
+let convite = null;
 let recebida = null,
   pedidoLink = 0;
 function dialogoLink(titulo, link, descricao) {
@@ -12,12 +24,16 @@ function dialogoLink(titulo, link, descricao) {
 <p class="row">${bt("link-copiar", "Copiar link", "", "on")}${navigator.share ? bt("link-enviar", "Compartilhar…") : ""}</p>
 ${location.protocol === "file:" ? "<small>Este link aponta para o GitHub Pages e requer a versão atualizada publicada.</small>" : /^(localhost|127\.)/.test(location.hostname) ? "<small>Endereço de teste local. Só funciona neste aparelho.</small>" : ""}<p role="status" id="avisoLink"></p>`);
 }
-function mostrarConvite(c) {
+async function mostrarConvite(c) {
+  const marca = await marcaDaChave((await chaveMestre(c)).pub);
   dialogoLink(
     "Convidar para " + c.nome,
-    enderecoForja() + "#convite=" + c.codigo,
-    `Quem receber poderá entrar enquanto a mesa estiver online. Compartilhe apenas com seu grupo.</p><p>Código da campanha <strong>${esc(c.codigo)}</strong>`,
+    enderecoForja() + "#convite=" + c.codigo + "." + marca,
+    `Mande este link ao grupo. Quem abrir confirma o nome e entra, sem digitar código. Nas próximas vezes, o mesmo link ou a lista de campanhas abre direto. A mesa precisa estar aberta no seu navegador.</p><p>Código da campanha <strong>${esc(c.codigo)}</strong>`,
   );
+  document
+    .getElementById("avisoLink")
+    .insertAdjacentHTML("afterend", bt("tr-novolink", "Gerar novo link"));
 }
 async function compactarLink(bytes, abrir = false) {
   const fluxo = new Blob([bytes])
@@ -104,10 +120,14 @@ async function abrirLink() {
     history.replaceState(null, "", location.pathname + location.search);
   } catch {}
   if (hash.startsWith("convite=")) {
-    const codigo = codigoConvite("#" + hash);
+    convite = lerConvite("#" + hash);
+    const { codigo } = convite;
     if (!/^[A-Z2-9]{8}$/.test(codigo)) return say("Convite inválido.");
-    campClick({ dataset: { a: "c-entrar" } });
-    document.getElementById("mc").value = codigo;
+    const ja = DB.campanhas.find((c) => c.codigo === codigo);
+    if (ja) return abrirCamp(ja);
+    modal(
+      `<h2>Você recebeu um convite</h2><p>Confirme como o grupo vai ver você.</p><input type="hidden" id="mc" value="${esc(codigo)}"><p>Seu nome<input class="largo" id="mj" maxlength="40" value="${esc(DB.eu.nome)}"></p>${bt("c-ok", "Entrar na campanha", "", "on")}`,
+    );
     document.getElementById("mj").focus();
     return;
   }

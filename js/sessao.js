@@ -1,6 +1,6 @@
 // Apresentação em segunda janela. Recria apenas a visão pública.
 let projetor;
-function abrirProjecao(tipo) {
+function abrirProjecao(tipo, ficha = S.id) {
   const janelaExterna = window.open(
     "",
     "_blank",
@@ -10,7 +10,7 @@ function abrirProjecao(tipo) {
     return say("Permita a abertura da janela de apresentação.");
   projetor = {
     tipo,
-    id: tipo === "retrato" ? S.id : campId,
+    id: tipo === "retrato" ? ficha : campId,
     alvo: janelaExterna,
   };
   const doc = janelaExterna.document;
@@ -31,7 +31,11 @@ function atualizarProjecao() {
   const { tipo, id, alvo } = projetor;
   let h = "";
   if (tipo === "retrato") {
-    const f = DB.fichas.find((f) => f.id === id);
+    const c = redeCampanha(),
+      daMesa = c?.fichas.find((f) => f.id === id),
+      f =
+        DB.fichas.find((f) => f.id === id) ||
+        (daMesa && { transf: [], ...dadosFicha(c, daMesa) });
     if (f) {
       const vida = f.bars.find((x) => /vida|^pv$/i.test(x.n)) || f.bars[0];
       const estado = f.transf.some((t) => t.on)

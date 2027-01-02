@@ -1,0 +1,174 @@
+/* Fichas da campanha em tempo real */
+.sinal {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #7b8496;
+}
+.sinal.on {
+  background: #3ecf8e;
+  box-shadow: 0 0 0 3px #3ecf8e33;
+}
+.selo {
+  font-size: 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 3px 9px;
+  white-space: nowrap;
+}
+.selo.pub {
+  border-color: #3ecf8e88;
+}
+.fichaMesa > .row:first-child {
+  flex-wrap: nowrap;
+}
+.jogador {
+  padding: 6px 0;
+}
+#painelFicha {
+  position: fixed;
+  z-index: 30;
+  inset: 0 0 0 auto;
+  width: min(460px, 100vw);
+  display: flex;
+  flex-direction: column;
+  background: var(--card);
+  color: var(--ink);
+  border-left: 1px solid var(--line);
+  box-shadow: -14px 0 40px #0006;
+}
+#painelFicha[hidden] {
+  display: none;
+}
+#painelFicha button {
+  padding: 9px 12px;
+}
+#painelFicha button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+#painelFicha small {
+  color: var(--mut);
+}
+.topoPainel,
+.pePainel {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 18px;
+}
+.topoPainel {
+  border-bottom: 1px solid var(--line);
+}
+.topoPainel strong {
+  display: block;
+  font-size: 1.2rem;
+  overflow-wrap: anywhere;
+}
+.topoPainel .face {
+  width: 50px;
+  height: 50px;
+  border-radius: 12px;
+}
+.pePainel {
+  flex-wrap: wrap;
+  border-top: 1px solid var(--line);
+}
+.pePainel .on {
+  background: #edc688;
+  border-color: #edc688;
+  color: #291e13;
+}
+.pePainel .perigo {
+  margin-left: auto;
+  color: #ff8f86;
+  border-color: #ff8f8666;
+}
+.corpoPainel {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0 18px;
+}
+.corpoPainel section {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+.corpoPainel section:last-child {
+  border: 0;
+}
+.corpoPainel h3 {
+  margin: 0 0 10px;
+  font:
+    600 12px/1.4 "Segoe UI",
+    sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mut);
+}
+.recurso + .recurso {
+  margin-top: 16px;
+}
+.recurso .bar {
+  margin: 8px 0;
+}
+.passos {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.blocosAttr {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(64px, 1fr));
+  gap: 6px;
+}
+.blocosAttr div {
+  display: grid;
+  text-align: center;
+  padding: 8px 4px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--bg) 55%, transparent);
+}
+.blocosAttr b {
+  font-size: 1.2rem;
+}
+.pilula {
+  display: inline-block;
+  margin: 0 6px 6px 0;
+  padding: 4px 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+.treinadas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 16px;
+}
+.treinadas div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.vista input:disabled,
+.vista select:disabled {
+  opacity: 1;
+  color: var(--ink);
+  -webkit-text-fill-color: var(--ink);
+}
+/* com espaço sobrando, a campanha continua usável ao lado do painel */
+@media (min-width: 1200px) {
+  .comPainel main {
+    margin-right: 460px;
+  }
+}
+@media (max-width: 480px) {
+  .treinadas {
+    grid-template-columns: 1fr;
+  }
+}
+.vista .rodaFim {
+  display: none;
+}
