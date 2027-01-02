@@ -80,7 +80,7 @@ function grimorio(k) {
     .sort(([a], [b]) => a.nome.localeCompare(b.nome, "pt-BR"));
   return (
     cab +
-    `<div class="grimorio"><div class="indiceArcano">${itens.map(([v, j]) => botao(j, esc(v.nome) + "<small>" + tituloCirculo(v) + "</small>", v === x ? "on" : "")).join("")}</div>
+    `<div class="grimorio"><div class="indiceArcano">${itens.map(([v, j]) => botao(j, esc(v.nome) + "<small>" + tituloCirculo(v) + "</small>", (v === x ? "on " : "") + (op ? Object.keys(elementosOrdem).find(k=>elementosOrdem[k]===v.tipo)||"" : ""))).join("")}</div>
  <article><div class="row"><h3 class="grow">${esc(x.nome)}</h3>${botao("editar", "Editar")}${botao("remover", "Remover")}</div>
  <div class="selos">${[
    esc(x.tipo),

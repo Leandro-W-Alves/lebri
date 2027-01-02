@@ -1,0 +1,337 @@
+/* Blocos das fichas. A grade continua responsável por posição e tamanho. */
+#app > .grid {
+  --borda-ficha: color-mix(in srgb, var(--ouro) 32%, var(--card));
+  --luz-ficha: color-mix(in srgb, var(--ouro) 9%, transparent);
+  --curva: 14px;
+  --faixa: var(--luz-ficha);
+  --titulo: var(--ouro);
+  --forma: 74px;
+  --detalhe: "✧";
+  --arredondar: 8px;
+}
+#app > .grid > .card {
+  border: 1px solid var(--borda-ficha);
+  border-radius: var(--curva);
+  background: var(--painel, var(--card));
+  box-shadow: var(--sombra, 0 5px 18px #0002);
+}
+#app .grid .mv {
+  background: transparent;
+  color: var(--mut);
+  margin: 0 0 8px;
+  padding: 0 4px;
+}
+#app .grid .card :is(h2, .sis) {
+  display: flex;
+  align-items: center;
+  justify-content: var(--alinhar, center);
+  gap: 8px;
+  color: var(--titulo);
+  background: var(--faixa);
+  border-bottom: 1px solid var(--borda-ficha);
+  font: var(--fonte, 700 19px Georgia, serif);
+  letter-spacing: var(--espaco, normal);
+  text-transform: var(--caixa, none);
+  text-shadow: var(--brilho, none);
+  padding: 10px 12px;
+  margin: 0 0 12px;
+  border-radius: var(--topo, 6px);
+}
+#app.jogo .grid .card > :is(h2, .sis) {
+  margin: -12px -12px 12px;
+  border-radius: var(--topo, 14px 14px 0 0);
+}
+#app .grid h2:before,
+#app .grid h2:after {
+  content: var(--detalhe);
+}
+#app .grid .sis strong {
+  color: inherit;
+  font: inherit;
+}
+#app .grid .sis span {
+  font:
+    13px "Segoe UI",
+    sans-serif;
+  letter-spacing: normal;
+}
+#app .grid [data-id="perfil"] {
+  background:
+    linear-gradient(
+      90deg,
+      var(--card),
+      color-mix(in srgb, var(--card) 72%, transparent)
+    ),
+    var(--arte, linear-gradient(135deg, var(--card), var(--ouro))) center/cover;
+}
+#app .grid .face {
+  border: 1px solid var(--ouro);
+  box-shadow: 0 0 0 4px var(--luz-ficha);
+}
+#app .grid span.face {
+  background: var(--selo, url("../forja.svg")) center/80% no-repeat;
+  color: transparent;
+}
+#app .grid .bar {
+  height: 12px;
+  border-radius: var(--arredondar);
+  background: var(--bg);
+  overflow: hidden;
+}
+#app .grid .bar + .row {
+  justify-content: center;
+  gap: 4px;
+}
+#app .grid .bar + .row button {
+  padding: 4px 6px;
+  color: var(--ouro);
+}
+#app .grid .bar + .row .num {
+  width: 48px;
+  text-align: center;
+}
+#app .grid .perItem {
+  border-bottom-color: var(--line);
+  border-radius: var(--arredondar);
+}
+#app
+  .grid
+  :is(
+    .perItem strong,
+    .perItem .icone,
+    .item .row input,
+    .grimorio h3,
+    .selos span
+  ) {
+  color: var(--ouro);
+}
+#app .grid :is(.item, .indiceArcano button) {
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--ouro);
+  border-radius: var(--arredondar);
+  background:
+    linear-gradient(105deg, var(--luz-ficha), transparent), var(--card);
+  color: var(--ink);
+  padding: 9px;
+}
+#app
+  .grid
+  :is(.item.ativo, .indiceArcano button.on, .indiceArcano button:hover) {
+  border-color: var(--ouro);
+  background: var(--luz-ficha);
+}
+#app .grid .indiceArcano button {
+  display: grid;
+  grid-template-columns: 32px 1fr;
+  gap: 3px 8px;
+  text-align: left;
+}
+#app .grid .indiceArcano button:before {
+  content: "";
+  grid-row: span 2;
+  background: var(--marca, var(--selo, url("../forja.svg"))) center/contain
+    no-repeat;
+  min-height: 32px;
+}
+#app .grid .indiceArcano small {
+  grid-column: 2;
+}
+#app .grid .item .row input {
+  font-weight: bold;
+}
+#app.jogo .grid [data-id="defs"]:not(:has(select)) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#app.jogo .grid [data-id="defs"] > h2 {
+  flex-basis: calc(100% + 24px);
+}
+#app.jogo .grid [data-id="defs"] > .row {
+  flex: 1 1 94px;
+  flex-direction: column-reverse;
+  gap: 0;
+  min-width: 0;
+}
+#app.jogo .grid [data-id="defs"] > .row input {
+  flex: none;
+  text-align: center;
+  width: 100%;
+  padding: 4px 0;
+}
+#app.jogo .grid [data-id="defs"] > .row .num {
+  font: 24px Georgia;
+  color: var(--ouro);
+}
+#app .grid .rodaTeste polygon {
+  display: none;
+}
+#app .grid .rodaTeste rect {
+  rx: var(--forma);
+  fill: var(--card);
+  stroke: var(--ouro);
+  stroke-width: 3;
+}
+#app .grid .rodaTeste:is(:hover, :focus-visible) rect {
+  fill: color-mix(in srgb, var(--ouro) 24%, var(--card));
+  stroke-width: 6;
+}
+#app .grid .rodaAttr :is(.sigla, .rotuloHex) {
+  fill: var(--ouro);
+}
+#app .grid .rodaAttr .valor {
+  fill: var(--ink);
+}
+#app .grid .rodaAttr circle:not(.rodaMenos circle) {
+  stroke: var(--ouro);
+  opacity: 0.65;
+}
+#app .grid .rodaAttr > g[stroke] {
+  stroke: var(--ouro);
+}
+#app .grid .rodaFim {
+  color: var(--ouro);
+  font-size: 14px;
+}
+[data-ambiente="carne"] #app > .grid {
+  --curva: 32px 5px;
+  --topo: 31px 4px 0 0;
+  --faixa: linear-gradient(90deg, #8f182e, transparent);
+  --fonte: italic bold 20px Georgia;
+  --alinhar: start;
+  --detalhe: "";
+  --forma: 42px;
+  --arredondar: 16px;
+}
+[data-ambiente="carne"] #app > .grid > .card {
+  border-left: 3px solid var(--ouro);
+}
+[data-ambiente="noite"] #app > .grid {
+  --curva: 0;
+  --topo: 0;
+  --faixa: #eee;
+  --titulo: #111;
+  --fonte: bold 15px Arial;
+  --espaco: 2px;
+  --caixa: uppercase;
+  --detalhe: "";
+  --forma: 0px;
+  --arredondar: 0;
+}
+[data-ambiente="noite"] #app .grid .bar {
+  filter: grayscale(1);
+}
+[data-ambiente="desejo"] #app > .grid {
+  --curva: 28px;
+  --topo: 27px 27px 0 0;
+  --faixa: linear-gradient(90deg, transparent, #702887, transparent);
+  --detalhe: "☾";
+  --arredondar: 20px;
+  --sombra: inset 0 0 38px #af2eff26;
+}
+[data-ambiente="realidade"] #app > .grid {
+  --curva: 0 24px 0 0;
+  --topo: 0 23px 0 0;
+  --fonte: bold 16px Consolas, monospace;
+  --caixa: uppercase;
+  --alinhar: start;
+  --detalhe: "//";
+  --forma: 7px;
+  --arredondar: 2px;
+}
+[data-ambiente="realidade"] #app > .grid > .card {
+  border-top: 3px solid var(--ouro);
+}
+[data-ambiente="realidade"] #app .grid .bar i {
+  mask: repeating-linear-gradient(90deg, black 0 14px, transparent 14px 17px);
+}
+[data-ambiente="sangue"] #app > .grid {
+  --curva: 0;
+  --topo: 0;
+  --faixa: linear-gradient(115deg, #b72121 0 87%, transparent 87%);
+  --titulo: white;
+  --fonte: italic 800 17px Arial;
+  --caixa: uppercase;
+  --detalhe: "";
+  --forma: 0px;
+  --arredondar: 0;
+}
+[data-ambiente="sangue"] #app > .grid > .card {
+  border-bottom: 3px solid #b52321;
+}
+[data-ambiente="sangue"] #app .grid .card :is(h2, .sis) {
+  padding-right: 17%;
+}
+[data-ambiente="sangue"] #app .grid :is(.bar, .indiceArcano button) {
+  transform: skew(-6deg);
+}
+[data-ambiente="conhecimento"] #app > .grid {
+  --curva: 4px;
+  --topo: 0;
+  --espaco: 1.5px;
+  --detalhe: "❖";
+  --forma: 16px;
+  --arredondar: 3px;
+  --sombra: inset 0 0 0 4px var(--card), inset 0 0 0 5px var(--borda-ficha);
+}
+[data-ambiente="conhecimento"] #app .grid h2 {
+  font-variant: small-caps;
+}
+[data-ambiente="energia"] #app > .grid {
+  --curva: 4px 22px;
+  --topo: 4px 21px 0 0;
+  --sombra: 3px 3px #a54dee, -1px -1px cyan;
+  --brilho: 2px 1px #9808ba;
+  --fonte: italic 800 19px Arial;
+  --faixa: linear-gradient(110deg, #651597, transparent);
+  --alinhar: start;
+  --detalhe: "";
+  --forma: 22px;
+}
+[data-ambiente="energia"] #app .grid .bar i {
+  background-image: linear-gradient(90deg, #9621fd, #49f4ff) !important;
+}
+[data-ambiente="morte"] #app > .grid {
+  --curva: 48px 48px 10px 10px;
+  --topo: 47px 47px 0 0;
+  --painel: radial-gradient(ellipse at top, #273837, #0a1011 72%);
+  --espaco: 2px;
+  --fonte: italic 20px Georgia;
+  --detalhe: "◎";
+  --arredondar: 30px;
+}
+[data-ambiente="medo"] #app > .grid {
+  --curva: 10px;
+  --topo: 9px 9px 0 0;
+  --painel: #181825e8;
+  --faixa: linear-gradient(#eee1ff22, transparent);
+  --espaco: 3px;
+  --caixa: uppercase;
+  --fonte: 16px Georgia;
+  --detalhe: "";
+  --sombra: inset 0 0 35px #d9cbff14;
+}
+[data-ambiente="medo"] #app > .grid > .card {
+  backdrop-filter: blur(14px);
+}
+@media print {
+  #app > .grid > .card {
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+}
+.indiceArcano button.sangue {
+  --marca: url("../assets/temas/simbolos.svg#sangue");
+}
+.indiceArcano button.morte {
+  --marca: url("../assets/temas/simbolos.svg#morte");
+}
+.indiceArcano button.conhecimento {
+  --marca: url("../assets/temas/simbolos.svg#conhecimento");
+}
+.indiceArcano button.energia {
+  --marca: url("../assets/temas/simbolos.svg#energia");
+}
+.indiceArcano button.medo {
+  --marca: url("../assets/temas/simbolos.svg#medo");
+}
