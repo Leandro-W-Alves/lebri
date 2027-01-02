@@ -16,6 +16,7 @@ const camposArcanos = (op) => ({
     ? {
         discente: "Discente · PE, requisitos e efeito",
         verdadeiro: "Verdadeiro · PE, requisitos e efeito",
+        evolucoes: "Evoluções · custos, requisitos e efeitos",
       }
     : {
         superior: "Aprimoramento do truque ou do círculo",
@@ -34,7 +35,7 @@ function limparGrimorio(d, estrutura) {
       .map((x) => ({
         ...(x?.revisado === true && { revisado: true }),
         ...Object.fromEntries(
-          campos.map((c) => [c, txt(x?.[c], textoArcano(c) ? 10000 : 200)]),
+          campos.map((c) => [c, txt(x?.[c], textoArcano(c) ? 16000 : 200)]),
         ),
       }))
       .filter((x) => x.nome);
@@ -43,6 +44,7 @@ function limparGrimorio(d, estrutura) {
 }
 const selecaoArcana = new WeakMap();
 function tituloCirculo(x) {
+  if (x.circulo === "manifestacao") return "Manifestação · Comunidade";
   return String(x.circulo) === "0" ? "Truque" : esc(x.circulo) + "º círculo";
 }
 const fonteArcana = (op) =>
@@ -102,6 +104,7 @@ function textoArcano(c) {
   return [
     "descricao",
     "discente",
+    "evolucoes",
     "verdadeiro",
     "superior",
     "estatisticas",
@@ -149,11 +152,19 @@ document.addEventListener("click", (e) => {
     return;
   }
   function editar(x = {}) {
+    const manifestacao = op && x.circulo === "manifestacao";
     abrir(
-      `<h2>${a === "editar" ? "Editar" : "Adicionar"} ${op ? "ritual" : "magia"}</h2><form class="camposArcanos">${Object.entries(
+      `<h2>${a === "editar" ? "Editar" : "Adicionar"} ${manifestacao ? "manifestação · Comunidade" : op ? "ritual" : "magia"}</h2><form class="camposArcanos">${Object.entries(
         camposArcanos(op),
       )
+        .filter(([c]) =>
+          manifestacao
+            ? !["discente", "verdadeiro"].includes(c)
+            : c !== "evolucoes",
+        )
         .map(([c, t]) => {
+          if (manifestacao && c === "circulo")
+            return '<input type="hidden" name="circulo" value="manifestacao">';
           const v = esc(x[c] ?? "");
           return `<label class="${textoArcano(c) ? "extenso" : ""}">${t}${
             c === "circulo"
@@ -167,7 +178,7 @@ document.addEventListener("click", (e) => {
                   )
                   .join("")}</select>`
               : textoArcano(c)
-                ? `<textarea maxlength="10000" rows="3" name="${c}">${v}</textarea>`
+                ? `<textarea maxlength="16000" rows="3" name="${c}">${v}</textarea>`
                 : `<input name="${c}" maxlength="200" value="${v}" ${c === "nome" ? "required" : ""}>`
           }</label>`;
         })
@@ -187,10 +198,18 @@ document.addEventListener("click", (e) => {
   if (a !== "biblioteca")
     return editar(a === "editar" ? entradaArcana(lista[i], op) : {});
   const livros = fonteArcana(op);
-  const dados = catalogoArcano[op ? "op" : "dd"];
+  const dados = op
+    ? [...catalogoArcano.op, ...suplementosOrdem].sort((a, b) =>
+        a.nome.localeCompare(b.nome, "pt-BR"),
+      )
+    : catalogoArcano.dd;
+  const fontes = [...new Set(dados.map((x) => x.livro || livros))];
+  const filtros = op
+    ? `<div class="row"><select class="grow" aria-label="Categoria"><option value="rituais">Todos os rituais</option><option value="oficial">Rituais oficiais</option><option value="comunidade">Rituais da comunidade</option><option value="manifestacao">Manifestações da comunidade</option></select><select class="grow" aria-label="Livro"><option value="">Todos os livros</option>${fontes.map((f) => `<option>${esc(f)}</option>`).join("")}</select></div>`
+    : `<p>${livros}</p>`;
   const tipos = [...new Set(dados.flatMap((x) => x.tipo.split(" / ")))].sort();
   abrir(
-    `<h2>Biblioteca de ${k}</h2><p>${livros}</p><div class="row"><input type="search" class="grow" placeholder="Pesquisar por nome"><select aria-label="Tipo"><option value="">${op ? "Todos os elementos" : "Todas as escolas"}</option>${tipos.map((t) => "<option>" + esc(t) + "</option>").join("")}</select><select aria-label="Círculo"><option value="">Todos os círculos</option>${Array.from(
+    `<h2>Biblioteca de ${k}</h2>${filtros}<div class="row"><input type="search" class="grow" placeholder="Pesquisar por nome"><select aria-label="Tipo"><option value="">${op ? "Todos os elementos" : "Todas as escolas"}</option>${tipos.map((t) => "<option>" + esc(t) + "</option>").join("")}</select><select aria-label="Círculo"><option value="">Todos os círculos</option>${Array.from(
       { length: op ? 4 : 10 },
       (_, j) => j + Number(op),
     )
@@ -199,16 +218,39 @@ document.addEventListener("click", (e) => {
       )
       .join("")}</select></div><div class="indiceArcano"></div>`,
   );
-  const [q, t, c] = d.querySelectorAll("input,select"),
+  const q = d.querySelector("input"),
+    t = d.querySelector('[aria-label="Tipo"]'),
+    c = d.querySelector('[aria-label="Círculo"]'),
+    categoria = d.querySelector('[aria-label="Categoria"]'),
+    livro = d.querySelector('[aria-label="Livro"]'),
     alvo = d.querySelector(".indiceArcano");
   function pesquisar() {
+    const modo = categoria?.value,
+      manifestacao = modo === "manifestacao";
+    if (op) {
+      c.disabled = manifestacao;
+      if (manifestacao) c.value = "";
+      for (const option of livro.options) {
+        option.disabled =
+          !!option.value &&
+          modo !== "rituais" &&
+          option.value.includes("Comunidade") !== (modo !== "oficial");
+      }
+      if (livro.selectedOptions[0]?.disabled) livro.value = "";
+    }
     alvo.innerHTML =
       dados
         .map((v, j) =>
+          (!op ||
+            ((v.circulo === "manifestacao") === manifestacao &&
+              (modo === "rituais" ||
+                Boolean(v.livro?.includes("Comunidade")) ===
+                  (modo !== "oficial")) &&
+              (!livro.value || livro.value === (v.livro || livros)))) &&
           semAc(v.nome).includes(semAc(q.value)) &&
           v.tipo.includes(t.value) &&
           (!c.value || String(v.circulo) === c.value)
-            ? `<button data-item="${j}">${esc(v.nome)}<small>${esc(v.tipo)} · ${tituloCirculo(v)} · p. ${v.pagina}</small></button>`
+            ? `<button data-item="${j}">${esc(v.nome)}<small>${esc(v.tipo)} · ${tituloCirculo(v)} · p. ${v.pagina}</small>${op ? `<small>${esc(v.livro || livros)}</small>` : ""}</button>`
             : "",
         )
         .join("") || "Nenhum resultado.";
@@ -221,7 +263,7 @@ document.addEventListener("click", (e) => {
     const el = ev.target.closest("[data-item]");
     if (el) {
       d.oninput = null;
-      editar({ ...dados[el.dataset.item], livro: livros });
+      editar({ livro: livros, ...dados[el.dataset.item] });
     }
   };
 });

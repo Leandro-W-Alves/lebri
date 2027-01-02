@@ -69,6 +69,50 @@ const { chromium } = require("playwright-core"),
       await p.press('[data-k="skills.0.d"]', "Tab");
       assert.equal(await p.evaluate(() => S.skills[0].d), 2);
       await acao("biblioteca");
+      if (m === "op") {
+        const categoria = '.painelArcano [aria-label="Categoria"]';
+        const resultados = p.locator("[data-item]");
+        assert.equal(await resultados.count(), 483);
+        await p.selectOption(categoria, "oficial");
+        assert.equal(await resultados.count(), 98);
+        await p.selectOption('[aria-label="Livro"]', {
+          label: "Sobrevivendo ao Horror v1.3",
+        });
+        assert.equal(await resultados.count(), 16);
+        await p.selectOption(categoria, "comunidade");
+        assert.equal(await resultados.count(), 385);
+        await p.selectOption(categoria, "manifestacao");
+        assert.equal(await resultados.count(), 90);
+        await p.fill(".painelArcano input", "Adaptar Corpo");
+        await resultados.first().click();
+        assert.match(await p.inputValue("[name=evolucoes]"), /QUARTA EVOLUÇÃO/);
+        await p.click(".camposArcanos button");
+        assert.match(await p.textContent(".grimorio article"), /Comunidade/);
+        assert.equal(
+          await p.evaluate(() => {
+            const r = limparGrimorio(
+              { rituais: suplementosOrdem },
+              false,
+            ).rituais;
+            return (
+              r.length === 491 &&
+              r.every(
+                (e, i) =>
+                  e.descricao &&
+                  Object.entries(suplementosOrdem[i]).every(
+                    ([k, v]) => e[k] === String(v),
+                  ) &&
+                  (e.circulo !== "manifestacao" ||
+                    e.evolucoes === suplementosOrdem[i].evolucoes),
+              )
+            );
+          }),
+          true,
+        );
+        await acao("remover");
+        await p.click(".painelArcano .on");
+        await acao("biblioteca");
+      }
       await p.fill(".painelArcano input", n);
       await p.locator("[data-item]").first().click();
       assert.ok((await p.inputValue("[name=descricao]")).length > 40);
