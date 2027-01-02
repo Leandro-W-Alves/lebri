@@ -38,7 +38,7 @@ skills:itens("skills").map(x=>({n:txt(x?.n),a:txt(x?.a),b:val(x?.b,0),d:val(x?.d
 moedas:itens("moedas").map(x=>({n:txt(x?.n),v:val(x?.v,0),q:0})),
 itens:soEstrutura?[]:itens("itens").map(x=>({...equipo(x),...(x&&"dano" in x&&{dano:txt(x.dano,30)}),n:txt(x?.n),q:n(x?.q),p:n(x?.p),t:txt(x?.t,2000)})),
 armas:soEstrutura?[]:itens("armas").map(x=>({...equipo(x),n:txt(x?.n),dano:txt(x?.dano,30),t:txt(x?.t,2000),...(d.criatura&&{d:n(x?.d),b:n(x?.b)})})),
-...Object.fromEntries(["habs","transf","passivas"].map(l=>[l,soEstrutura?[]:limpaTextos(l,d[l])])),...(d.op&&typeof d.op==="object"&&!d.criatura&&{op:limpaRegrasOP(d.op,soEstrutura)}),arvore:textos("arvore"),desc:soEstrutura?"":txt(d.desc,20000),
+...Object.fromEntries(["habs","transf","passivas"].map(l=>[l,soEstrutura?[]:limpaTextos(l,d[l])])),...(d.op&&typeof d.op==="object"&&!d.criatura&&{op:limpaRegrasOP(d.op,soEstrutura)}),arvore:textos("arvore"),desc:soEstrutura?"":txt(d.desc,100000),
 ...(d.obl&&{obl:limpaObl(d.obl,soEstrutura)}),...(d.skt&&!d.criatura&&{skt:{...limpaArvore(d.skt),...(soEstrutura&&{pts:0})}}),layout,blocos,ocultos:itens("ocultos").filter(id=>Object.hasOwn(PADRAO,id))};
 }
 
@@ -63,7 +63,7 @@ u.href=url;u.download=nome.replace(/[\\/:*?"<>|]/g,"-")+".modelo.json";u.click()
 function modelos(cri=false){
 const meus=DB[colModelos(cri)];
 const resumo=d=>`${SIS[d.sis]||SIS.rk}, ${dn(d.dado||"20")}<br>${d.attrs.length} atributos, ${d.skills.length} ${cri?"testes":"perícias"}`;
-const cartao=(v,nome,d,botoes)=>`<article class="card"><h2>${esc(nome)}</h2><p class="info">${resumo(d)}${d.credito?"<br>"+esc(d.credito)+" · "+esc(d.versaoPacote):""}</p><div class="row">${bt("m-usar",cri?"Criar criatura":"Criar ficha",v,"grow")}${botoes}</div></article>`;
+const cartao=(v,nome,d,botoes)=>`<article class="card"><h2>${esc(nome)}</h2><p class="info">${resumo(d)}${d.credito?"<br>"+esc(d.credito)+" · "+esc(d.versaoPacote):""}</p><div class="row">${bt("m-usar",cri?"Criar criatura":"Criar personagem",v,"grow")}${botoes}</div></article>`;
 document.getElementById("app").innerHTML=`<header><button data-a="nav" data-v="${cri?"bestiario":"personagens"}">← Voltar</button><h1 class="grow">Modelos${cri?" de criatura":""}</h1><label class="btn">Importar modelo <input type="file" id="impm" accept=".json" hidden></label>${bt("m-novo","+ Criar modelo")}</header>
 <h2>Meus modelos</h2>`+(meus.length?`<div class="lista">${meus.map(m=>{const v="m:"+m.id;return cartao(v,m.modelo||"Modelo sem nome",m,bt("m-editar","Editar",v)+bt("m-exp","Exportar",v)+bt("m-copiar","Duplicar",v)+bt("m-apagar","Excluir",v))}).join("")}</div>`:`<p class="card vazio">Nenhum modelo seu ainda. Use “+ Criar modelo” ou importe o arquivo que alguém enviou.</p>`)+
 `<h2 class="secao">Modelos do site</h2><div class="lista">${Object.entries(prontos(cri)).map(([k,m])=>cartao(k,m.nome,{...base,...m.dados()},bt("m-copiar","Personalizar",k))).join("")}</div>`;
@@ -86,7 +86,7 @@ if(a==="m-expficha"){const n=nomeado();if(!n)return;exportarModelo(n,limpaModelo
 document.addEventListener("change",async e=>{
 const t=e.target,f=t.files?.[0];if(t.id!=="impm"||!f)return;
 try{
-const d=JSON.parse(await f.text()),puro=d?.tipo===TIPO_MODELO;
+const d=await lerArquivo(f),puro=d?.tipo===TIPO_MODELO;
 const m=guardarModelo(d?.modelo||f.name.replace(/(\.modelo)?\.json$/i,""),limpaModelo(d,!puro));
 const cri=!!d.criatura,trocou=cri!==(pagina==="modeloscriatura");
 if(pagina==="modelos"||pagina==="modeloscriatura")mostrar();

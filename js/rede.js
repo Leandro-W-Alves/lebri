@@ -6,6 +6,7 @@ const LIMITE_REDE = {
   jogadores: 30,
   porJogador: 20,
   fichas: 100,
+  espera: 40,
   ficha: 400000, // caracteres de uma ficha completa, sem a foto
   mensagens: 80, // por jogador a cada 10 segundos
 };
@@ -19,6 +20,7 @@ const redeVazia = () => ({
   peer: null,
   id: null,
   conns: [],
+  espera: new Set(), // conexões que ainda não se apresentaram
   estado: "",
   enviado: new Map(),
 });
@@ -278,6 +280,13 @@ function dispensar(k, m) {
   setTimeout(() => k.close?.(), 600);
 }
 function receberJogador(c, k) {
+  const { espera } = rede;
+  if (espera.size >= LIMITE_REDE.espera) return k.close?.();
+  espera.add(k);
+  setTimeout(() => {
+    espera.delete(k);
+    if (!k.pid) k.close?.();
+  }, 20000);
   let inicio = Date.now(),
     qtd = 0;
   k.on("data", async (d) => {
@@ -332,6 +341,7 @@ function entrarJogador(c, k, d) {
   if (!j && c.jogadores.length >= LIMITE_REDE.jogadores)
     return dispensar(k, "cheia");
   k.pid = pid;
+  rede.espera.delete(k);
   rede.conns.push(k);
   if (j) Object.assign(j, { nome, foto: img(d.foto) });
   else c.jogadores.push({ id: pid, nome, foto: img(d.foto) });

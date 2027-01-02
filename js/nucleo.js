@@ -11,7 +11,11 @@ moedas:[{n:"Moeda principal",v:0,q:0}],
 nivel:{n:"Nível",v:""},layout:{},ocultos:[],blocos:[],itens:[],armas:[],habs:[],transf:[],passivas:[],arvore:[],desc:""};
 let S=structuredClone(base);
 const migrar=()=>{if(S.sis==="d20")S.sis="as";if(S.sis==="soma"){S.sis="gather";S.dado="6"}};
-const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+// Math.random é previsível: quem visse muitas rolagens poderia deduzir códigos internos
+const sorteio=n=>{const teto=2**32-2**32%n;let v;do v=crypto.getRandomValues(new Uint32Array(1))[0];while(v>=teto);return v%n};
+const uid=()=>Date.now().toString(36)+Array.from({length:8},()=>sorteio(36).toString(36)).join("");
+// arquivos .json de ficha, modelo e criatura
+const lerArquivo=async f=>{if(f.size>5e6)throw Error("Arquivo grande demais");return JSON.parse(await f.text())};
 const nova=(dados={})=>({...structuredClone(base),...dados,id:uid()});
 let DB={fichas:[],fechado:false},falhou=false;
 const ler=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};

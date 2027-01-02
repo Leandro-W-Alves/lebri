@@ -98,7 +98,7 @@ ${mod?`<button data-a="nav" data-v="${cri?"modeloscriatura":"modelos"}">← Volt
 <button class="on" data-a="jogo">${S.jogo?`Editar ${cri?"criatura":"ficha"}`:"Modo de jogo"}</button>${chipMesa()}`}
 ${mod||cri?"":bt("of-ficha","Ferramentas")+bt("inv-abrir","Mochila e receitas")+bt("reg-abrir","Regras por turno")+bt("of-copia","Salvar versão")+bt("ses-retrato","Projetar retrato")+bt("ses-plano","Simular em cópia")}${bt("link-gerar","Compartilhar por link")}<select data-k="tema" aria-label="Tema">${opt("escuro","Escuro",S.tema)}${opt("claro","Claro",S.tema)}${opt("bosque","Bosque",S.tema)}${opt("tinta","Pergaminho",S.tema)}${opt("abismo","Abismo",S.tema)}</select>
 <input type="color" data-k="cor" value="${esc(S.cor)}" title="Cor">
-${cri?"":bt("t-abrir",`✧ Árvore${S.skt?.nos?.length?` (${S.skt.nos.filter(n=>n.on).length}/${S.skt.nos.length})`:""}`)}${bt("novobloco","+ Criar bloco","","ed")}<button class="ed" data-a="reset">Restaurar layout</button>${mod?bt("m-exp","Exportar modelo")+bt("m-usar",cri?"Criar criatura":"Criar ficha","m:"+S.id,"on"):`${bt("m-daficha","Usar como modelo")}<button data-a="exp">Exportar</button>${cri?"":`<label class="btn">Importar <input type="file" id="imp" accept=".json" hidden></label>`}`}
+${cri?"":bt("t-abrir",`✧ Árvore${S.skt?.nos?.length?` (${S.skt.nos.filter(n=>n.on).length}/${S.skt.nos.length})`:""}`)}${bt("novobloco","+ Criar bloco","","ed")}<button class="ed" data-a="reset">Restaurar layout</button>${mod?bt("m-exp","Exportar modelo")+bt("m-usar",cri?"Criar criatura":"Criar personagem","m:"+S.id,"on"):`${bt("m-daficha","Usar como modelo")}<button data-a="exp">Exportar</button>${cri?"":`<label class="btn">Importar <input type="file" id="imp" accept=".json" hidden></label>`}`}
 </header>
 ${S.ocultos.length&&!cri?`<div class="row ed">Blocos ocultos: ${S.ocultos.filter(id=>T[id]).map(id=>`<button data-a="show" data-i="${id}">+ ${esc(titulo(id))}</button>`).join("")}</div>`:""}
 <div class="grid">${[...Object.keys(T).filter(id=>!S.ocultos.includes(id)&&(id!=="estado"||obl)),...S.blocos.map(b=>b.id)].map(bloco).join("")}</div>`;
@@ -106,14 +106,14 @@ place();
 obs.disconnect();app.querySelectorAll(".grid .card").forEach(c=>obs.observe(c));
 }
 
-const rnd=f=>1+Math.floor(Math.random()*f);
+const rnd=f=>1+sorteio(f);
 function roll(nome,v,bonus=0,extra=0){
 v=+v||0;bonus=+bonus||0;extra=+extra||0;
 const f=S.dado,lim=n=>Math.max(1,Math.min(50,n)),lanca=(n,f)=>Array.from({length:n},()=>f==="F"?rnd(3)-2:rnd(+f)),soma=d=>d.reduce((a,b)=>a+b,0);
 let d=[],total;
 if(S.sis==="formula"){
 const t=S.formula.toLowerCase().replace(/b[oô]nus/g,bonus).replace(/atributo/g,v).replace(/dados/g,extra).replace(/[\s()]/g,"").replace(/\+-/g,"-");
-if(!/^([+-]?(\d*d(\d+|f)?|\d+))+$/.test(t))return say("Fórmula inválida. Ex.: 1d + atributo + bonus");
+if(!/^[+-]?(\d*d(\d+|f)?|\d+)([+-](\d*d(\d+|f)?|\d+))*$/.test(t))return say("Fórmula inválida. Ex.: 1d + atributo + bonus");
 total=0;
 for(const [,sinal,termo] of t.matchAll(/([+-]?)(\d*d(?:\d+|f)?|\d+)/g)){
 let val=+termo;
@@ -180,6 +180,6 @@ save();
 document.addEventListener("change",e=>{
 const t=e.target,f=t.files?.[0];
 if(t.id==="foto"&&f){const img=new Image();img.onload=()=>{const c=document.createElement("canvas"),k=Math.min(1,300/Math.max(img.width,img.height));c.width=img.width*k;c.height=img.height*k;c.getContext("2d").drawImage(img,0,0,c.width,c.height);S.foto=c.toDataURL("image/jpeg",.85);URL.revokeObjectURL(img.src);save();render()};img.src=URL.createObjectURL(f)}
-else if(t.id==="imp"&&f)f.text().then(x=>{const d=JSON.parse(x);if(d?.tipo===TIPO_MODELO)return say("Este arquivo é um modelo. Importe em Personagens, Modelos.");if(d?.criatura)return say("Este arquivo é uma criatura. Importe no Bestiário.");if(!Array.isArray(d.attrs)||!Array.isArray(d.skills))throw 0;S=nova({...d,calculos:lista(d.calculos).map(x=>({n:txt(x?.n),expr:txt(x?.expr,200)})),refs:lista(d.refs).map(x=>({n:txt(x?.n),livro:txt(x?.livro,255),pag:limitarMesa(x?.pag)||1})),blocos:limpaBlocos(d.blocos),...(d.obl&&{obl:limpaObl(d.obl)}),...(d.skt&&{skt:limpaArvore(d.skt,true)}),...Object.fromEntries(["habs","transf","passivas"].map(l=>[l,limpaTextos(l,d[l],true)])),...(d.op&&{op:limpaRegrasOP(d.op)}),...(d.dnd&&{dnd:limpaDD(d.dnd)})});migrar();DB.fichas.push(S);save();abrir(S)}).catch(()=>say("Arquivo inválido. Escolha um .json exportado por este site."));
+else if(t.id==="imp"&&f)lerArquivo(f).then(d=>{if(d?.tipo===TIPO_MODELO)return say("Este arquivo é um modelo. Importe em Personagens, Modelos.");if(d?.criatura)return say("Este arquivo é uma criatura. Importe no Bestiário.");S=nova({...dadosLink(d,false),refs:lista(d.refs).map(x=>({n:txt(x?.n),livro:txt(x?.livro,255),pag:limitarMesa(x?.pag)||1}))});DB.fichas.push(S);save();abrir(S)}).catch(()=>say("Arquivo inválido. Escolha um .json exportado por este site."));
 else if(t.dataset.k&&(t.tagName==="SELECT"||["number","color","checkbox"].includes(t.type)||(ehObl()&&(t.dataset.k==="nivel.v"||/^(defs|bars)\./.test(t.dataset.k)))||t.dataset.k.startsWith("attrs.")||/^blocos\.\d+\.n$/.test(t.dataset.k)))setTimeout(render,150);
 });

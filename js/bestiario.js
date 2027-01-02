@@ -59,7 +59,7 @@ document.addEventListener("change",async e=>{
 const t=e.target;if(t.id==="bf"){filtroCri=t.value;return filtrarCri()}
 const f=t.files?.[0];if(t.id!=="impc"||!f)return;
 try{
-const d=JSON.parse(await f.text());t.value="";
+const d=await lerArquivo(f);t.value="";
 if(d?.tipo===TIPO_MODELO)return say("Este arquivo é um modelo. Importe pelo botão Modelos.");
 if(!d?.criatura&&Array.isArray(d?.attrs))return say("Este arquivo é uma ficha de personagem. Importe em Personagens.");
 const n=nova({...limpaModelo(d),nome:txt(d.nome),foto:img(d.foto),modelo:txt(d.modelo)});

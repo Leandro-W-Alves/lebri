@@ -19,6 +19,12 @@ service cloud.firestore {
 }
 ```
 
+## Proteções do site
+
+- `index.html` tem uma política de segurança (CSP): só carrega scripts e conexões dos endereços listados. Ao usar um serviço novo (outro projeto Firebase, outra biblioteca, App Check), acrescente o endereço dele ali.
+- Arquivos e links recebidos passam por `dadosLink` ou `limpaModelo`, que copiam só os campos conhecidos. Campo novo na ficha precisa entrar ali, ou some ao importar.
+- Códigos internos e dados usam o gerador seguro do navegador (`sorteio`, em `js/nucleo.js`).
+
 ## Publicar no GitHub Pages
 1. Criar um repositório público e enviar `index.html`, `css`, `js`, `sw.js`, `app.webmanifest` e `forja.svg` (o `index.html` fica na raiz).
 2. Settings, Pages: Deploy from a branch, `main`, `/ (root)`.

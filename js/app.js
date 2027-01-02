@@ -42,7 +42,6 @@ if(a.startsWith("m-"))return modeloClick(b);
 if(a.startsWith("b-"))return bestiarioClick(b);
 if(a.startsWith("t-"))return arvoreClick(b);
 if(a.startsWith("p-"))return perfilClick(b);
-if(a.startsWith("f-"))return fichaClick();
 acaoFicha(b);
 });
 
@@ -51,4 +50,5 @@ if(bancoGrande)carregarColecao().then(iniciarForja,()=>{
 document.getElementById("app").innerHTML='<h1>Banco local indisponível</h1><p>Não foi possível ler sua coleção. Os dados não foram substituídos. Verifique o armazenamento do navegador e recarregue.</p>'
 });else iniciarForja();
 
+if(location.protocol!=="file:"){const l=document.createElement("link");l.rel="manifest";l.href="app.webmanifest";document.head.append(l)}
 if(location.protocol!=="file:"&&"serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js").catch(()=>say("O modo offline não está disponível."));

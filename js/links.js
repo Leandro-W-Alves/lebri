@@ -66,6 +66,12 @@ function dadosLink(d, modelo) {
     for (const k of ["passivas", "transf", "habs"])
       r[k] = limpaTextos(k, d[k], true);
     r.moedas.forEach((m, i) => (m.q = Number(d.moedas[i]?.q) || 0));
+    // mantém o vínculo com o ramo da árvore que deu a barra, a arma ou o item
+    for (const k of ["bars", "armas", "itens"])
+      r[k].forEach((x, i) => {
+        const no = d[k][i]?.no;
+        if (/^n[a-z0-9]{1,30}$/.test(no)) x.no = no;
+      });
     r.receitas = lerReceitas(d.receitas);
     r.calculos = lista(d.calculos).map((x) => ({
       n: txt(x?.n),

@@ -13,7 +13,7 @@ function oficina() {
       )
       .join("") || '<p class="info">Nenhum registro local.</p>';
   document.getElementById("app").innerHTML =
-    `<header><h1 class="grow">Oficina</h1>${botOf("guia", "Criação guiada", "", "on")}<button data-a="nav" data-v="modelos">Meus modelos</button></header>
+    `<header><h1 class="grow">Oficina</h1>${botOf("guia", "＋ Criar personagem", "", "on")}<button data-a="nav" data-v="modelos">Meus modelos</button></header>
 <div class="dupla"><article class="card campos"><h2>Novo sistema</h2><p class="info">Separe os nomes por vírgula. Depois, personalize as regras e a árvore no editor de modelos.</p>
 <label>Nome<input id="sNome" maxlength="60" placeholder="Reinos da bruma"></label>
 <label>Atributos<input id="sAtr" value="Corpo, Mente, Espírito"></label>
@@ -96,7 +96,6 @@ ${botOf("equip", "Equipar como passiva")}
 ${(S.refs || []).map((x, i) => botOf("livro", esc(x.n) + " · p. " + Number(x.pag), i) + botOf("delref", "×", i)).join("")}
 ${DB.pdfs.length ? `<select id="refPdf">${DB.pdfs.map((p) => `<option value="${esc(p.id)}">${esc(p.nome)}</option>`).join("")}</select><input id="refNome" placeholder="Habilidade ou assunto"><input type="number" id="refPag" min="1" value="1">${botOf("ref", "Vincular página")}` : "Envie um PDF em Sistemas para vincular uma página."}</div>`);
 }
-let rascunhoFicha;
 function acaoOficina(b) {
   const a = b.dataset.a.slice(3),
     i = b.dataset.i,
@@ -108,26 +107,8 @@ function acaoOficina(b) {
     save();
     return mostrar();
   }
-  if (a === "guia")
-    return modal(
-      `<h2>1 de 2 · Identidade</h2><div class="campos"><label>Personagem<input id="guiaN" maxlength="60"></label><label>Sistema<select id="guiaM">${opcoesModelo("op")}</select></label>${botOf("atributos", "Continuar", "", "on")}</div>`,
-    );
-  if (a === "atributos") {
-    if (!v("guiaN")) return say("Escolha um nome.");
-    const m = pegarModelo(v("guiaM"));
-    rascunhoFicha = nova({ ...m.dados, nome: v("guiaN"), modelo: m.nome });
-    return modal(
-      `<h2>2 de 2 · ${esc(rascunhoFicha.nome)}</h2><p>${esc(m.nome)} · Ajuste os valores conforme sua mesa. Conclua as escolhas de progressão na árvore.</p><div class="campos">${["ident", "attrs"].map((k) => rascunhoFicha[k].map((x, j) => `<label>${esc(x.n)}<input id="${k}${j}" type="${k === "attrs" ? "number" : "text"}" value="${esc(x.t ?? x.v)}"></label>`).join("")).join("")}${botOf("criar", "Concluir e abrir", "", "on")}</div>`,
-    );
-  }
-  if (a === "criar") {
-    const f = rascunhoFicha;
-    f.attrs.forEach((x, j) => (x.v = +v("attrs" + j) || 0));
-    f.ident.forEach((x, j) => (x.t = v("ident" + j)));
-    DB.fichas.push(f);
-    janela.close();
-    return abrir(f);
-  }
+  if (["guia", "voltar", "atributos", "criar"].includes(a))
+    return criacaoClick(a);
   if (a === "modelo") {
     const nomes = (id) =>
       [

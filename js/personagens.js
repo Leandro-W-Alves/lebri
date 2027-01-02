@@ -1,7 +1,7 @@
 // Personagens: lista de fichas, modelos e janela de criação
 function personagens(){
 const app=document.getElementById("app");
-app.innerHTML=`<header><h1 class="grow">Personagens</h1><label class="btn">Importar ficha <input type="file" id="imp" accept=".json" hidden></label><button data-a="nav" data-v="modelos">Modelos</button><button data-a="novo">+ Criar ficha</button></header>`+(DB.fichas.length?`<div class="lista">${DB.fichas.map(f=>`<article class="card"><div class="row">${f.foto.startsWith?.("data:image/")?`<img class="face" src="${esc(f.foto)}" alt="">`:`<span class="face">🧙</span>`}<div class="grow"><h2>${esc(f.nome||"Sem nome")}${f.nivel?.v?` <small>${esc(f.nivel.n)} ${esc(f.nivel.v)}</small>`:""}</h2><div class="info">${esc(f.modelo||"")}</div><div class="info">${esc([f.sis==="obl"&&f.obl?.papel,...f.ident.map(x=>x.t)].filter(Boolean).join(", "))}</div></div></div><div class="row">${bt("of-fav",DB.favoritos?.includes(f.id)?"★":"☆",f.id)}<button class="grow" data-a="abrir" data-i="${esc(f.id)}">Abrir</button>${bt("link-gerar","Compartilhar",f.id)}<button data-a="dup" data-i="${esc(f.id)}">Duplicar</button><button data-a="apagar" data-i="${esc(f.id)}">Excluir</button></div></article>`).join("")}</div>`:`<p class="card vazio">Nenhuma ficha ainda. Use “+ Criar ficha” para começar.</p>`);
+app.innerHTML=`<header><h1 class="grow">Personagens</h1><label class="btn">Importar ficha <input type="file" id="imp" accept=".json" hidden></label><button data-a="nav" data-v="modelos">Modelos</button><button class="on" data-a="novo">+ Criar personagem</button></header>`+(DB.fichas.length?`<div class="lista">${DB.fichas.map(f=>`<article class="card"><div class="row">${f.foto.startsWith?.("data:image/")?`<img class="face" src="${esc(f.foto)}" alt="">`:`<span class="face">🧙</span>`}<div class="grow"><h2>${esc(f.nome||"Sem nome")}${f.nivel?.v?` <small>${esc(f.nivel.n)} ${esc(f.nivel.v)}</small>`:""}</h2><div class="info">${esc(f.modelo||"")}</div><div class="info">${esc([f.sis==="obl"&&f.obl?.papel,...f.ident.map(x=>x.t)].filter(Boolean).join(", "))}</div></div></div><div class="row">${bt("of-fav",DB.favoritos?.includes(f.id)?"★":"☆",f.id)}<button class="grow" data-a="abrir" data-i="${esc(f.id)}">Abrir</button>${bt("link-gerar","Compartilhar",f.id)}<button data-a="dup" data-i="${esc(f.id)}">Duplicar</button><button data-a="apagar" data-i="${esc(f.id)}">Excluir</button></div></article>`).join("")}</div>`:`<p class="card vazio">Nenhuma ficha ainda. Use “+ Criar personagem” para começar.</p>`);
 }
 function abrir(f){S=f;if(DB.fichas.includes(f)){DB.recentes=[f.id,...(DB.recentes||[]).filter(id=>id!==f.id)].slice(0,5);save();ligarPelaFicha(f)}pagina="ficha";pop=false;mostrar();scrollTo(0,0)}
 // ---------- Modelos de ficha e janela de criação ----------
@@ -23,15 +23,30 @@ defs:num_({"Classe de Armadura":10,"Bônus de Proficiência":2,"Deslocamento (m)
 skills:peri("Força:Atletismo;Destreza:Acrobacia,Furtividade,Prestidigitação;Inteligência:Arcanismo,História,Investigação,Natureza,Religião;Sabedoria:Intuição,Lidar com Animais,Medicina,Percepção,Sobrevivência;Carisma:Atuação,Enganação,Intimidação,Persuasão").sort((a,b)=>a.n.localeCompare(b.n)),skt:arvoreDND()})},
 obl:{nome:"Oblívio RPG 1.4",dados:()=>personaObl()},
 livre:{nome:"Em branco",dados:()=>({})}};
-let paraCampanha=null;
-function janelaFicha(c=null,modelo="op"){
-paraCampanha=c;
-modal(`<h2>Criar ficha</h2><p>Nome do personagem<input class="largo" id="fn" maxlength="60" placeholder="Nome do personagem"></p><p>Modelo de ficha<select class="largo" id="fm">${opcoesModelo(modelo)}</select></p><button type="button" class="on" data-a="f-criar">Criar ficha</button>`);
-document.getElementById("fn").focus();
+// ---------- Criação de personagem ----------
+// Única para todo o site, em dois blocos. Com campanha, a ficha pronta já entra nela.
+let criacao={};
+function janelaFicha(c=null,modelo="op",nome=""){
+criacao={c};
+modal(`<h2>1 de 2 · Identidade</h2><div class="campos"><label>Personagem<input id="guiaN" maxlength="60" value="${esc(nome)}"></label><label>Sistema<select id="guiaM">${opcoesModelo(modelo)}</select></label>${botOf("atributos","Continuar","","on")}</div>`);
+document.getElementById("guiaN").focus();
 }
-function fichaClick(){
-const m=pegarModelo(document.getElementById("fm").value),n=nova({...m.dados,nome:document.getElementById("fn").value.trim(),modelo:m.nome});
-DB.fichas.push(n);save();janela.close();
-if(paraCampanha){entrarFicha(paraCampanha,n.id);campAba="personagens";return campanhas()}
-abrir(n);
+function criacaoClick(a){
+const v=campoMesa;
+if(a==="guia")return janelaFicha();
+if(a==="voltar")return janelaFicha(criacao.c,criacao.modelo,criacao.f.nome);
+if(a==="atributos"){
+if(!v("guiaN"))return say("Escolha um nome.");
+const m=pegarModelo(v("guiaM")),f=nova({...m.dados,nome:v("guiaN"),modelo:m.nome});
+Object.assign(criacao,{f,modelo:v("guiaM")});
+return modal(`<h2>2 de 2 · ${esc(f.nome)}</h2><p>${esc(m.nome)} · Ajuste os valores conforme sua mesa. Conclua as escolhas de progressão na árvore.</p><div class="campos">${["ident","attrs"].map(k=>f[k].map((x,j)=>`<label>${esc(x.n)}<input id="${k}${j}" type="${k==="attrs"?"number":"text"}" value="${esc(x.t??x.v)}"></label>`).join("")).join("")}${botOf("criar",criacao.c?"Concluir e adicionar à campanha":"Concluir e abrir","","on")}${botOf("voltar","← Voltar")}</div>`);
+}
+const {f,c}=criacao;
+f.attrs.forEach((x,j)=>x.v=+v("attrs"+j)||0);
+f.ident.forEach((x,j)=>x.t=v("ident"+j));
+DB.fichas.push(f);janela.close();
+if(!c)return abrir(f);
+// valores que dependem dos atributos, antes de mostrar à mesa
+const antes=S;S=f;recalcular();S=antes;
+entrarFicha(c,f.id);campAba="personagens";campanhas();
 }

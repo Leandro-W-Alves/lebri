@@ -3,7 +3,7 @@ DB.campanhas=DB.campanhas||[];DB.eu=DB.eu||{id:uid()+uid(),nome:""};
 let campId=null,campAba="personagens",gaveta=false,verCod=false;
 const camp=()=>DB.campanhas.find(c=>c.id===campId);
 const txt=(v,n=60)=>String(v??"").slice(0,n);
-const img=v=>typeof v==="string"&&v.startsWith("data:image/")&&v.length<300000?v:"";
+const img=v=>typeof v==="string"&&v.length<300000&&/^data:image\/(jpeg|png|webp|gif);base64,[a-zA-Z0-9+/=]+$/.test(v)?v:"";
 const lista=v=>Array.isArray(v)?v.slice(0,100):[];
 const limpaFicha=f=>({id:txt(f?.id,30),nome:txt(f?.nome),foto:img(f?.foto),attrs:lista(f?.attrs).map(a=>({n:txt(a?.n,30),v:+a?.v||0})),bars:lista(f?.bars).filter(b=>!b?.oc).map(b=>({n:txt(b?.n,30),v:+b?.v||0,m:+b?.m||0}))});
 const novoCodigo=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),n=>"ABCDEFGHJKMNPQRSTUVWXYZ23456789"[n%31]).join("");
@@ -61,7 +61,7 @@ DB.eu.nome=val("mj")||"Jogador";janela.close();let n=DB.campanhas.find(x=>x.codi
 if(!n){n={id:uid(),codigo,nome:"Campanha "+codigo,foto:"",papel:"jogador",jogadores:[],fichas:[],meus:[],mundo:"",agenda:[],combate:[],rolagens:[]};DB.campanhas.push(n)}
 delete n.fora;if(!n.mpub&&marca)n.marca=marca;if(rede.id===n.id)desligar();save();return abrirCamp(n)}
 if(a==="c-abrir")return abrirCamp(DB.campanhas.find(x=>x.id===i));
-if(a==="c-add")return modal(`<h2>Adicionar personagem</h2>${DB.fichas.map(f=>`<p>${bt("c-por",esc(f.nome||"Sem nome"),f.id,"largo")}</p>`).join("")}<p>${bt("c-por","+ Criar ficha nova","","on largo")}</p>`);
+if(a==="c-add")return modal(`<h2>Adicionar personagem</h2>${DB.fichas.map(f=>`<p>${bt("c-por",esc(f.nome||"Sem nome"),f.id,"largo")}</p>`).join("")}<p>${bt("c-por","+ Criar personagem","","on largo")}</p>`);
 if(a==="c-por"){janela.close();if(!i)return janelaFicha(c);entrarFicha(c,i);campAba="personagens";return campanhas()}
 if(a==="c-abrirficha")return abrir(DB.fichas.find(f=>f.id===i));
 if(a==="c-aba")campAba=i;
