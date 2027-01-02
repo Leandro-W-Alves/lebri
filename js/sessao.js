@@ -16,13 +16,14 @@ function abrirProjecao(tipo, ficha = S.id) {
   const doc = janelaExterna.document;
   doc.title = "Lebri · Apresentação";
   doc.documentElement.lang = "pt-BR";
-  for (const href of ["css/estilo.css", "css/forja.css"]) {
+  for (const href of ["css/estilo.css", "css/forja.css", "css/temas.css"]) {
     const link = doc.createElement("link");
     link.rel = "stylesheet";
     link.href = new URL(href, location.href);
     doc.head.append(link);
   }
   doc.documentElement.dataset.t = "escuro";
+  pintarTema(doc);
   doc.body.className = "projecao " + tipo;
   atualizarProjecao();
 }

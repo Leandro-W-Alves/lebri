@@ -1,0 +1,500 @@
+#aparencia {
+  margin-top: 18px;
+}
+.galeriaTemas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(162px, 100%), 1fr));
+  gap: 12px;
+  margin: 16px 0 22px;
+}
+.galeriaTemas button {
+  padding: 0 0 14px;
+  overflow: hidden;
+  background: var(--bg);
+  text-align: left;
+}
+.galeriaTemas button[aria-pressed="true"] {
+  border-color: var(--ouro);
+  box-shadow: 0 0 0 1px var(--ouro);
+}
+.galeriaTemas :is(strong, small) {
+  display: block;
+  margin: 8px 12px 0;
+}
+.galeriaTemas strong {
+  font:
+    700 17px Georgia,
+    serif;
+}
+.galeriaTemas small {
+  color: var(--mut);
+}
+.capaTema {
+  display: block;
+  position: relative;
+  isolation: isolate;
+  height: 120px;
+  margin-bottom: 14px;
+  background: #101934;
+}
+.capaTema img:first-child {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 70% center;
+}
+.seloTema {
+  position: absolute;
+  bottom: 6px;
+  left: 8px;
+  width: 45px;
+  height: 45px;
+  object-fit: contain;
+  mix-blend-mode: screen;
+}
+#aparencia .row {
+  gap: 14px;
+  font-size: 14px;
+}
+#aparencia label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#previaTema {
+  position: fixed;
+  z-index: 9999;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 96vw;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  background: var(--card);
+  padding: 12px 18px;
+  border: 1px solid var(--ouro);
+  border-radius: 16px;
+  box-shadow: 0 8px 50px #000b;
+}
+body:has(#previaTema) main {
+  padding-bottom: 200px;
+}
+@media (max-width: 700px) {
+  #previaTema {
+    bottom: 80px;
+    padding: 8px;
+    font-size: 13px;
+  }
+  #previaTema strong {
+    width: 100%;
+    text-align: center;
+  }
+  .galeriaTemas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .galeriaTemas strong {
+    font-size: 15px;
+  }
+}
+:root[data-ambiente="carne"] {
+  --bg: #090304;
+  --card: #21070b;
+  --line: #68202b;
+  --ouro: #ff8994;
+  --ac: #ab1930 !important;
+  --ink: #f5e4e2;
+  --raio: 24px 7px;
+  --arte: url("../assets/temas/carne.jpg");
+  --selo: url("../assets/temas/carne.png");
+}
+:root[data-ambiente="noite"] {
+  --bg: #000;
+  --card: #101010;
+  --line: #414141;
+  --ouro: #fff;
+  --ac: #505050 !important;
+  --ink: #fafafa;
+  --raio: 5px;
+  --arte: url("../assets/temas/noite.jpg");
+  --selo: url("../assets/temas/noite.png");
+}
+:root[data-ambiente="desejo"] {
+  --bg: #08030c;
+  --card: #190923;
+  --line: #542565;
+  --ouro: #ec9aff;
+  --ac: #8125b1 !important;
+  --ink: #f1dfff;
+  --raio: 20px;
+  --arte: url("../assets/temas/desejo.jpg");
+  --selo: url("../assets/temas/desejo.png");
+}
+:root[data-ambiente="realidade"] {
+  --bg: #020a07;
+  --card: #071b13;
+  --line: #215640;
+  --ouro: #52f9aa;
+  --ac: #066944 !important;
+  --ink: #dffff0;
+  --raio: 2px 15px;
+  --arte: url("../assets/temas/realidade.jpg");
+  --selo: url("../assets/temas/realidade.png");
+}
+:root[data-ambiente] {
+  color-scheme: dark;
+  --mut: color-mix(in srgb, var(--ink) 74%, var(--line));
+  --luz: color-mix(in srgb, var(--ouro) 13%, transparent);
+  --cenario: var(--arte);
+  accent-color: var(--ouro);
+}
+:root[data-sem-fundo] {
+  --cenario: none;
+}
+:root[data-sem-fundo] .hero .paisagem {
+  display: none;
+}
+:root[data-ambiente] body {
+  background: var(--bg);
+}
+:root[data-ambiente] body:before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background:
+    linear-gradient(var(--bg), transparent 45%, var(--bg)),
+    var(--cenario) 70% center/cover;
+  opacity: calc(0.34 * var(--forca));
+  pointer-events: none;
+  z-index: -1;
+}
+[data-ambiente] #nav {
+  background: linear-gradient(var(--card), transparent 60%), var(--bg);
+  border-color: var(--line);
+}
+[data-ambiente] .espacoNav {
+  background: var(--selo) center/contain no-repeat;
+  mix-blend-mode: screen;
+  opacity: calc(0.6 * var(--forca));
+  max-height: 145px;
+}
+[data-ambiente] #estadoConta:before {
+  background: var(--ouro);
+}
+[data-ambiente] #nav button.on,
+[data-ambiente] .tabs button.on,
+[data-ambiente] .portal .porta .simbolo {
+  background: var(--luz);
+  color: var(--ouro);
+  border-color: var(--line);
+}
+[data-ambiente] #nav button.on {
+  box-shadow: inset 3px 0 var(--ouro);
+}
+[data-ambiente] .card,
+[data-ambiente] dialog,
+[data-ambiente] .portal .porta,
+[data-ambiente] #app > .card.row:has(.escudo),
+[data-ambiente] .participante.emvez {
+  background:
+    linear-gradient(130deg, var(--luz), transparent 140px), var(--card);
+  border-radius: var(--raio);
+  border-color: var(--line);
+}
+[data-ambiente] :is(dialog, .participante.emvez) {
+  border-color: var(--ouro);
+}
+[data-ambiente] dialog::backdrop {
+  background: #000b;
+}
+[data-ambiente] :is(button, label.btn):hover {
+  border-color: var(--ouro);
+  box-shadow: 0 0 18px var(--luz);
+}
+[data-ambiente] :focus-visible {
+  outline: 2px solid var(--ouro);
+  outline-offset: 2px;
+}
+[data-ambiente] input[type="checkbox"] {
+  accent-color: var(--ouro);
+}
+[data-ambiente] .portal .hero {
+  background:
+    linear-gradient(90deg, var(--bg), transparent 85%),
+    var(--cenario) 68% center/cover,
+    var(--card);
+  border-color: var(--line);
+  border-radius: var(--raio);
+}
+[data-ambiente] .hero .paisagem {
+  display: none;
+}
+[data-ambiente] .portal .hero :is(h1, p),
+[data-ambiente] .portal .porta strong {
+  color: var(--ink);
+  text-shadow: 0 2px 8px black;
+}
+[data-ambiente] .portal .hero small,
+[data-ambiente] .portal .porta:after {
+  color: var(--ouro);
+}
+[data-ambiente] .portal .hero button {
+  background: var(--card);
+  border-color: var(--line);
+  color: var(--ink);
+}
+[data-ambiente] body button.on,
+[data-ambiente] .portal .hero button.on,
+[data-ambiente] .rodaFim button.on,
+[data-ambiente] #painelFicha button.on {
+  background: var(--ouro);
+  color: var(--bg);
+  border-color: var(--ouro);
+}
+[data-ambiente] .grid .card[data-id="attrs"] {
+  color: inherit;
+  --card: inherit;
+  --ink: inherit;
+  --line: inherit;
+  --bg: inherit;
+  --mut: inherit;
+  background: radial-gradient(ellipse, var(--line), var(--bg));
+  border-color: var(--line);
+}
+[data-ambiente]
+  [data-id="attrs"]
+  :is(.sis, .sis strong, .rodaFim, .rodaFim small) {
+  color: var(--ouro);
+  border-color: var(--line);
+}
+[data-ambiente] .lig path {
+  stroke: var(--ouro);
+  opacity: 0.7;
+}
+[data-ambiente] .no:not(.on) .base {
+  fill: var(--card);
+}
+[data-ambiente] .bar i {
+  background-image: linear-gradient(
+    115deg,
+    transparent,
+    #fff5,
+    transparent
+  ) !important;
+}
+[data-ambiente="realidade"] .bar i {
+  background-image: repeating-linear-gradient(
+    110deg,
+    transparent 0 12px,
+    #0009 13px 15px
+  ) !important;
+}
+[data-ambiente="realidade"] .lig path {
+  stroke-width: 1.5;
+}
+[data-ambiente="carne"] .lig path {
+  stroke-width: 5;
+}
+[data-ambiente="desejo"] .lig path {
+  filter: drop-shadow(0 0 4px var(--ouro));
+}
+[data-ambiente="noite"]
+  :is(
+    .bar,
+    .arv,
+    .rodaTeste,
+    .grid svg,
+    .participante,
+    .portal .porta,
+    #painelFicha button,
+    [data-a^="mesa-"]
+  ) {
+  filter: grayscale(1);
+}
+[data-ambiente="noite"][data-mono] img:not(.capaTema img) {
+  filter: grayscale(1);
+}
+#poeira {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 1;
+  opacity: var(--forca);
+}
+#poeira i {
+  position: absolute;
+  bottom: -20px;
+  width: 4px;
+  height: 5px;
+  background: var(--ouro);
+  box-shadow: 0 0 9px var(--ouro);
+  border-radius: 50%;
+  animation: flutuar linear infinite;
+}
+[data-ambiente="desejo"] #poeira i {
+  width: 7px;
+  height: 11px;
+  border-radius: 90% 0;
+}
+[data-ambiente="noite"] #poeira i {
+  filter: blur(2px);
+  height: 20px;
+}
+[data-ambiente="realidade"] #poeira i {
+  width: 12px;
+  height: 18px;
+  clip-path: polygon(0 0, 100% 30%, 35% 100%);
+  background: linear-gradient(60deg, transparent, var(--ouro));
+}
+@keyframes flutuar {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  40% {
+    opacity: 0.48;
+  }
+  100% {
+    transform: translate(45px, -110vh) rotate(280deg);
+  }
+}
+@keyframes respirar {
+  50% {
+    filter: brightness(1.6) drop-shadow(0 0 8px var(--ac));
+  }
+}
+@keyframes pulso {
+  10%,
+  30% {
+    filter: brightness(2);
+  }
+  20%,
+  45% {
+    filter: brightness(1);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-ambiente][data-nivel="Imersivo"] .espacoNav {
+    animation: respirar 6s ease-in-out infinite;
+  }
+  [data-ambiente="carne"][data-nivel="Imersivo"] .espacoNav {
+    animation: pulso 3s infinite;
+  }
+  [data-ambiente][data-nivel="Imersivo"] body:before {
+    animation: respirar 12s ease-in-out infinite;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #poeira {
+    display: none;
+  }
+}
+@media (max-width: 700px) {
+  [data-ambiente] .portal .hero {
+    background-image:
+      linear-gradient(0deg, var(--bg), #0004 90%), var(--cenario);
+  }
+}
+
+.capaTema {
+  overflow: hidden;
+}
+.capaTema .paisagem {
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  mask-image: none;
+  opacity: 1;
+}
+[data-ambiente] .arv {
+  --card: inherit;
+  --ink: inherit;
+  --line: inherit;
+  --mut: inherit;
+  background: radial-gradient(ellipse, var(--card), var(--bg));
+}
+[data-ambiente] .lig .on {
+  stroke: var(--ouro);
+  opacity: 1;
+}
+[data-ambiente] .rodaTeste polygon {
+  stroke: var(--ouro);
+  fill: var(--card);
+}
+[data-ambiente] .rodaTeste:hover polygon:last-of-type {
+  fill: var(--ac);
+}
+[data-ambiente] .rodaTeste .sigla,
+[data-ambiente] .rodaNome text {
+  fill: var(--ink);
+}
+[data-ambiente] [data-id="attrs"] svg path[stroke],
+[data-ambiente] [data-id="attrs"] svg g[stroke] {
+  stroke: var(--ouro);
+}
+[data-ambiente] #log {
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--ouro);
+}
+[data-ambiente="carne"] {
+  --detalhe: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 90'%3E%3Cpath fill='none' stroke='%23ff4050' d='M120 0Q99 16 95 34T65 61L53 80M95 34Q73 32 67 47L47 53 29 50M67 47L60 66M105 15L80 23 65 15 45 18M80 23L59 25 43 38 13 36M95 35Q110 42 103 59L109 78M103 59L91 70 89 90'/%3E%3C/svg%3E");
+}
+[data-ambiente="noite"] {
+  --detalhe: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 90'%3E%3Cpath fill='none' stroke='%23eeeeee' d='M120 0Q117 25 103 38T92 74Q74 58 90 32Q69 48 70 62Q58 53 63 30Q49 49 29 48Q51 33 46 16Q24 30 5 12Q42 16 53 0M110 0Q106 23 80 29Q95 15 89 0M67 0Q66 15 53 23'/%3E%3C/svg%3E");
+}
+[data-ambiente="desejo"] {
+  --detalhe: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 90'%3E%3Cpath fill='none' stroke='%23ee77ff' d='M119 0L88 22 72 12 85 0M88 22L85 0M88 22L104 38 107 14 88 22 81 57 67 39 88 22 81 57M82 56L78 34M68 39L38 29 52 16 79 18M38 29L72 24M104 38L98 67 114 44 106 31M98 67L108 41'/%3E%3C/svg%3E");
+}
+[data-ambiente="realidade"] {
+  --detalhe: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 90'%3E%3Cpath fill='none' stroke='%2349ffb0' d='M119 0L87 25 49 18 0 33M87 25L81 56 47 81M81 56L103 71 120 70M87 25L63 38 53 61 42 33 24 26M63 38L42 33M87 25L62 0M87 25L110 34 120 49M110 34L105 12 120 16M105 12L103 0M53 61L81 56 63 38 49 18'/%3E%3C/svg%3E");
+}
+[data-ambiente] .portal .porta,
+[data-ambiente] dialog,
+[data-ambiente] #nav button.on {
+  background-image:
+    linear-gradient(
+      90deg,
+      var(--card) 30%,
+      color-mix(in srgb, var(--card) 62%, transparent)
+    ),
+    var(--detalhe);
+  background-position: top right;
+  background-repeat: no-repeat;
+  background-size:
+    cover,
+    auto 100%;
+}
+[data-ambiente] .portal .porta:hover {
+  background-size:
+    cover,
+    auto 120%;
+}
+[data-ambiente] #nav button.on {
+  color: var(--ouro);
+}
+[data-ambiente] dialog {
+  background-size:
+    cover,
+    110px auto;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-ambiente]:not([data-nivel="Essencial"]) .portal .porta {
+    transition:
+      background-size 0.35s,
+      border-color 0.25s;
+  }
+  [data-ambiente]:not([data-nivel="Essencial"]) dialog[open] {
+    animation: abrirTema 0.24s ease-out;
+  }
+}
+@keyframes abrirTema {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}

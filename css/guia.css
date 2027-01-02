@@ -1,0 +1,156 @@
+dialog:has(#guia) {
+  width: min(880px, 96vw);
+  max-height: 92dvh;
+  padding: clamp(14px, 3vw, 30px);
+  background-color: var(--card);
+  color: var(--ink);
+}
+#guia h2 {
+  margin: 0;
+}
+#guia .row > span,
+#guia .dica {
+  color: var(--mut);
+}
+.gpassos,
+.gcampos,
+.gatrib,
+.gper {
+  display: grid;
+  gap: 14px;
+  margin: 20px 0;
+}
+.gpassos {
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  gap: 6px;
+}
+.gpassos span {
+  padding-top: 8px;
+  border-top: 4px solid var(--line);
+  color: var(--mut);
+  font-size: 13px;
+}
+.gpassos .feito {
+  border-color: var(--ouro);
+  color: var(--ouro);
+}
+.gpassos [aria-current] {
+  font-weight: bold;
+}
+.gcampos {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#guia label {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  min-width: 0;
+}
+#guia :is(input:not([type="checkbox"]), select) {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 10px;
+}
+#guia option {
+  background: var(--card);
+  color: var(--ink);
+}
+.gfoto,
+#guia .gcheck,
+.gatrib > div > div,
+#guia .gper label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.gfoto .face {
+  width: 70px;
+  height: 70px;
+  flex: none;
+}
+.gnota,
+.gatrib > div,
+.gper label {
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 65%, transparent);
+  padding: 13px;
+  border-radius: 10px;
+}
+.gnota {
+  border-left: 3px solid var(--ouro);
+  line-height: 1.55;
+}
+.gatrib,
+.gper {
+  grid-template-columns: repeat(auto-fit, minmax(min(165px, 100%), 1fr));
+}
+.gatrib > div {
+  text-align: center;
+}
+.gatrib > div > div {
+  margin-top: 10px;
+}
+#guia .gatrib input[type="number"] {
+  appearance: textfield;
+  text-align: center;
+  padding: 5px;
+  font-size: 20px;
+  font-weight: bold;
+}
+.gatrib input::-webkit-inner-spin-button {
+  appearance: none;
+}
+.gatrib button {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  padding: 0;
+  font-size: 20px;
+}
+.gper label:has(:checked) {
+  color: var(--ouro);
+  border-color: var(--ouro);
+}
+#gerro:not(:empty) {
+  color: var(--ouro);
+  font-weight: bold;
+}
+.gfim .on {
+  margin-left: auto;
+}
+#guia + .cancelar {
+  margin: 0;
+}
+@media (max-width: 580px) {
+  .gcampos {
+    grid-template-columns: 1fr;
+  }
+  .gpassos span {
+    font-size: 11px;
+  }
+  .gatrib,
+  .gper {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .gatrib > div,
+  #guia .gper label {
+    padding: 6px;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+  }
+  .gatrib > div > div {
+    gap: 2px;
+  }
+  .gatrib button {
+    width: 28px;
+  }
+  .gfim button {
+    font-size: 13px;
+    padding: 8px;
+  }
+  .gfoto {
+    flex-wrap: wrap;
+  }
+}

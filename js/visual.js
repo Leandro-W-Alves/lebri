@@ -32,6 +32,7 @@ function estadoVisual() {
 }
 function menuVisual(n, atual) {
   n.hidden = false;
+  pintarTema();
   document.body.dataset.pagina = pagina;
   if (!["ficha", "arvore"].includes(pagina)) {
     document.documentElement.dataset.t = "escuro";

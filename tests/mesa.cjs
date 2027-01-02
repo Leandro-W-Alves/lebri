@@ -76,7 +76,7 @@ function instalarPeer() {
     await j.fill("#mc", codigo);
     await j.fill("#mj", "Luna");
     await j.click('[data-a="c-ok"]');
-    await j.waitForFunction('camp()?.nome==="Sala"');
+    await j.waitForFunction(() => camp()?.nome==="Sala");
     assert(
       !/Segredo|Oculto|Reservado/.test(
         await j.evaluate("JSON.stringify(camp())"),
@@ -85,17 +85,17 @@ function instalarPeer() {
     await m.click('[data-i="combate"]');
     await m.fill("#nomeMesa", "Luna");
     await m.click('[data-a="mesa-add"]');
-    await j.waitForFunction("camp().combate.length===1");
+    await j.waitForFunction(() => camp().combate.length===1);
     await j.click('[data-i="combate"]');
     assert.equal(await j.locator('[data-a="mesa-dano"]').count(), 0);
     // digitado e sem ficha: o grupo não recebe os PV até o mestre liberar
     assert(!("pv" in (await m.evaluate("mesaPublica(camp()).combate[0]"))));
     await m.click('[data-a="mesa-grupo"]');
     await m.click('[data-a="mesa-dano"]');
-    await j.waitForFunction("camp().combate[0].pv===9");
+    await j.waitForFunction(() => camp().combate[0].pv===9);
     await j.click('[data-i="testes"]');
     await j.click('[data-a="ses-rolar"]');
-    await m.waitForFunction("camp().rolagens.length===1");
+    await m.waitForFunction(() => camp().rolagens.length===1);
     await m.click('[data-i="mesa"]');
     const [pop] = await Promise.all([
       m.waitForEvent("popup"),

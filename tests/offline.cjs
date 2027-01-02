@@ -5,7 +5,7 @@ const http = require("node:http"),
 const server = http.createServer((req, res) => {
   const path = req.url === "/" ? "index.html" : req.url.slice(1);
   if (
-    !/^(index\.html|sw\.js|app\.webmanifest|forja\.svg|(js|css)\/[\w.-]+)$/.test(
+    !/^(index\.html|sw\.js|app\.webmanifest|forja\.svg|assets\/temas\/\w+\.(png|jpg)|(js|css)\/[\w.-]+)$/.test(
       path,
     ) ||
     !fs.existsSync(path)
@@ -16,7 +16,7 @@ const server = http.createServer((req, res) => {
   res.setHeader(
     "Content-Type",
     {
-      js: "text/javascript",
+      jpg:"image/jpeg", png:"image/png", js: "text/javascript",
       css: "text/css",
       html: "text/html",
       webmanifest: "application/manifest+json",
@@ -38,6 +38,13 @@ const server = http.createServer((req, res) => {
     await p.waitForFunction(() => !!navigator.serviceWorker.controller);
     await p.context().setOffline(true);
     await p.reload();
+    await p.click('#nav [data-v="perfil"]');
+    const imagens = p.locator(".capaTema img");
+    assert.equal(await imagens.count(), 8);
+    await imagens.evaluateAll(lista => Promise.all(lista.map(img => img.decode())));
+    await p.click('[data-escolha="noite"]');
+    await p.click('[data-tema-acao="aplicar"]');
+    await p.click('#nav [data-v="inicio"]');
     await p.click('[data-a="of-guia"]');
     assert(await p.locator("#guiaN").isVisible());
     console.log("Recarga offline OK");

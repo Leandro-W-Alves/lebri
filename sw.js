@@ -14,6 +14,7 @@ self.addEventListener("install", (event) =>
       const cache = await caches.open(versao);
       await cache.addAll([
         ...scripts,
+        ...["carne","desejo","realidade","noite"].flatMap(n=>["jpg","png"].map(ext=>url("assets/temas/"+n+"."+ext))),
         url("forja.svg"),
         url("app.webmanifest"),
       ]);
@@ -37,7 +38,7 @@ self.addEventListener("fetch", (event) => {
   const path =
     req.url.slice(self.registration.scope.length).split("?")[0] || "index.html";
   if (
-    !/^(index\.html|app\.webmanifest|forja\.svg|js\/[\w-]+\.js|css\/[\w-]+\.css)$/.test(
+    !/^(index\.html|app\.webmanifest|forja\.svg|assets\/temas\/\w+\.(?:jpg|png)|js\/[\w-]+\.js|css\/[\w-]+\.css)$/.test(
       path,
     )
   )

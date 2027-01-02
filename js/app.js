@@ -35,6 +35,7 @@ if(a.startsWith("inv-"))return acaoMochila(b);
 if(a.startsWith("reg-"))return aplicarRegra(b);
 if(a.startsWith("ses-"))return acaoSessao(b);
 if(a.startsWith("mesa-"))return acaoMesa(b);
+if(a==="of-atributos"||a==="of-criar")return passoGuia();
 if(a.startsWith("of-"))return acaoOficina(b);
 if(a.startsWith("sis-"))return sisClick(b);
 if(a.startsWith("c-"))return campClick(b);

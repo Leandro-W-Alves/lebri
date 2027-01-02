@@ -23,30 +23,3 @@ defs:num_({"Classe de Armadura":10,"Bônus de Proficiência":2,"Deslocamento (m)
 skills:peri("Força:Atletismo;Destreza:Acrobacia,Furtividade,Prestidigitação;Inteligência:Arcanismo,História,Investigação,Natureza,Religião;Sabedoria:Intuição,Lidar com Animais,Medicina,Percepção,Sobrevivência;Carisma:Atuação,Enganação,Intimidação,Persuasão").sort((a,b)=>a.n.localeCompare(b.n)),skt:arvoreDND()})},
 obl:{nome:"Oblívio RPG 1.4",dados:()=>personaObl()},
 livre:{nome:"Em branco",dados:()=>({})}};
-// ---------- Criação de personagem ----------
-// Única para todo o site, em dois blocos. Com campanha, a ficha pronta já entra nela.
-let criacao={};
-function janelaFicha(c=null,modelo="op",nome=""){
-criacao={c};
-modal(`<h2>1 de 2 · Identidade</h2><div class="campos"><label>Personagem<input id="guiaN" maxlength="60" value="${esc(nome)}"></label><label>Sistema<select id="guiaM">${opcoesModelo(modelo)}</select></label>${botOf("atributos","Continuar","","on")}</div>`);
-document.getElementById("guiaN").focus();
-}
-function criacaoClick(a){
-const v=campoMesa;
-if(a==="guia")return janelaFicha();
-if(a==="voltar")return janelaFicha(criacao.c,criacao.modelo,criacao.f.nome);
-if(a==="atributos"){
-if(!v("guiaN"))return say("Escolha um nome.");
-const m=pegarModelo(v("guiaM")),f=nova({...m.dados,nome:v("guiaN"),modelo:m.nome});
-Object.assign(criacao,{f,modelo:v("guiaM")});
-return modal(`<h2>2 de 2 · ${esc(f.nome)}</h2><p>${esc(m.nome)} · Ajuste os valores conforme sua mesa. Conclua as escolhas de progressão na árvore.</p><div class="campos">${["ident","attrs"].map(k=>f[k].map((x,j)=>`<label>${esc(x.n)}<input id="${k}${j}" type="${k==="attrs"?"number":"text"}" value="${esc(x.t??x.v)}"></label>`).join("")).join("")}${botOf("criar",criacao.c?"Concluir e adicionar à campanha":"Concluir e abrir","","on")}${botOf("voltar","← Voltar")}</div>`);
-}
-const {f,c}=criacao;
-f.attrs.forEach((x,j)=>x.v=+v("attrs"+j)||0);
-f.ident.forEach((x,j)=>x.t=v("ident"+j));
-DB.fichas.push(f);janela.close();
-if(!c)return abrir(f);
-// valores que dependem dos atributos, antes de mostrar à mesa
-const antes=S;S=f;recalcular();S=antes;
-entrarFicha(c,f.id);campAba="personagens";campanhas();
-}

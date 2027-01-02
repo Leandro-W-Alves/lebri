@@ -21,7 +21,7 @@ if(c.papel==="mestre"){anotar(c,DB.eu.nome?DB.eu.nome+" (Mestre)":"Mestre",texto
 // nome ou foto do perfil mudou: salva e avisa a campanha conectada
 function perfilMudou(){save();const c=DB.campanhas.find(c=>c.id===rede.id);if(!c)return;
 if(c.papel==="mestre")difundir(c);else envia(rede.conns[0],{t:"perfil",nome:DB.eu.nome,foto:DB.eu.foto||""})}
-function rolou(texto){say(texto);const c=DB.campanhas.find(c=>c.id===campId&&c.meus?.includes(S.id));if(c)publicar(c,`${S.nome||"Sem nome"}, ${texto}`)}
+function rolou(texto){say(texto);efeitoRolagem();const c=DB.campanhas.find(c=>c.id===campId&&c.meus?.includes(S.id));if(c)publicar(c,`${S.nome||"Sem nome"}, ${texto}`)}
 
 function campanhas(){
 obs.disconnect();menu();pintarPainel();const app=document.getElementById("app");app.className="";

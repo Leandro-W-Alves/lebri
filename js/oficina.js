@@ -96,6 +96,7 @@ ${botOf("equip", "Equipar como passiva")}
 ${(S.refs || []).map((x, i) => botOf("livro", esc(x.n) + " · p. " + Number(x.pag), i) + botOf("delref", "×", i)).join("")}
 ${DB.pdfs.length ? `<select id="refPdf">${DB.pdfs.map((p) => `<option value="${esc(p.id)}">${esc(p.nome)}</option>`).join("")}</select><input id="refNome" placeholder="Habilidade ou assunto"><input type="number" id="refPag" min="1" value="1">${botOf("ref", "Vincular página")}` : "Envie um PDF em Sistemas para vincular uma página."}</div>`);
 }
+
 function acaoOficina(b) {
   const a = b.dataset.a.slice(3),
     i = b.dataset.i,
@@ -107,8 +108,7 @@ function acaoOficina(b) {
     save();
     return mostrar();
   }
-  if (["guia", "voltar", "atributos", "criar"].includes(a))
-    return criacaoClick(a);
+  if (a === "guia") return janelaFicha();
   if (a === "modelo") {
     const nomes = (id) =>
       [
