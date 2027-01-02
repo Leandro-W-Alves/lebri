@@ -19,6 +19,16 @@
 - A ficha completa dos jogadores fica só no navegador do mestre, não na nuvem dele. As públicas ficam só na memória dos outros jogadores.
 - Pelo painel, o mestre muda apenas as barras. Quem altera é o navegador do dono, depois de conferir a origem.
 
+## Combate
+
+`mesaPublica` (em `js/mesa.js`) decide o que sai do navegador do mestre:
+
+- PV só de quem tem `grupo: true`: fichas dos jogadores e fichas públicas do mestre. Bestiário e nomes digitados começam ocultos. O mestre troca no botão de cada participante.
+- Inimigo em casa coberta não é enviado. Na vez dele, o grupo lê "Vez do mestre".
+- Personagem do grupo em casa coberta continua na ordem, mas sem a posição.
+- O histórico do grupo (`c.publico`) é separado do histórico do mestre (`c.registro`).
+- A imagem do mapa vai completa, mesmo com névoa.
+
 ## Controle
 
 - Remover jogador: bloqueia o perfil (`c.banidos`). Outro perfil ainda entra com o mesmo código, então gere também um novo link.

@@ -58,8 +58,8 @@ function atualizarProjecao() {
     if (c) {
       const d = mesaPublica(c);
       const tela = document.createElement("div");
-      tela.innerHTML = painelMesa(c, false, "mesa");
-      h = `<h1>${esc(c.nome)} · Rodada ${d.rodada} · ${esc(d.combate[d.turno]?.n)}</h1>${tela.querySelector(".tabuleiro").outerHTML}<div class="row">${d.combate.map((a) => `<strong>${esc(a.n)} · ${a.pv}/${a.max} PV</strong>`).join("")}</div>`;
+      tela.innerHTML = painelMesa({ ...c, ...d }, false, "mesa");
+      h = `<h1>${esc(c.nome)} · Rodada ${d.rodada} · ${esc(nomeDaVez(d))}</h1>${tela.querySelector(".tabuleiro").outerHTML}<div class="row">${d.combate.map((a) => `<strong>${esc(a.n)}${a.grupo ? ` · ${a.pv}/${a.max} PV` : ""}</strong>`).join("")}</div>`;
     }
   }
   try {

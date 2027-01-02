@@ -1,6 +1,6 @@
 function estadoEncontro(c) {
-  const { combate, rodada, turno, registro } = lerMesa(c);
-  return { combate, rodada, turno, registro };
+  const { combate, rodada, turno, registro, publico } = lerMesa(c);
+  return { combate, rodada, turno, registro, publico };
 }
 function acaoMesa(b) {
   const c = camp(),
@@ -77,7 +77,8 @@ function acaoMesa(b) {
     d = structuredClone(antes),
     grupo = d.combate,
     x = grupo[parseInt(i)];
-  let log = "";
+  let log = "",
+    quem = x;
   switch (a) {
     case "add": {
       if (grupo.length >= 96) return say("A mesa está cheia.");
@@ -91,7 +92,7 @@ function acaoMesa(b) {
         (k) => !grupo.some((t) => t.pos === k),
       );
       const atual = grupo[d.turno];
-      grupo.push({
+      quem = {
         n,
         i: Math.max(-999, Math.min(999, +(campoMesa("iniMesa") || rnd(20)))),
         max,
@@ -100,12 +101,18 @@ function acaoMesa(b) {
           : Math.min(max, limitarMesa(vida?.v ?? max)),
         pos,
         efeitos: [],
-      });
+        // escolhido na lista: ficha do grupo ou não. Digitado: confere pelo nome
+        grupo: f ? c.fichas.includes(f) && fichaDoGrupo(f) : nomeDoGrupo(c, n),
+      };
+      grupo.push(quem);
       grupo.sort((a, b) => b.i - a.i);
       if (atual && (d.turno || d.rodada > 1)) d.turno = grupo.indexOf(atual);
       log = n + " entrou";
       break;
     }
+    case "grupo":
+      x.grupo = !x.grupo;
+      break;
     case "sair":
       grupo.splice(+i, 1);
       if (+i < d.turno) d.turno--;
@@ -142,7 +149,8 @@ function acaoMesa(b) {
       break;
     case "vez":
       proximoTurno(d);
-      log = "Turno de " + grupo[d.turno].n;
+      quem = grupo[d.turno];
+      log = "Turno de " + quem.n;
       break;
     case "guardar": {
       const n = prompt("Nome do encontro")?.trim();
@@ -157,6 +165,7 @@ function acaoMesa(b) {
       d.rodada = 1;
       d.turno = 0;
       d.registro = [];
+      d.publico = [];
       break;
     case "voltar":
       if (!c.anterior) return;
@@ -166,8 +175,18 @@ function acaoMesa(b) {
     default:
       return;
   }
-  if (log) d.registro.unshift("R" + d.rodada + " · " + log);
-  d.registro.length = Math.min(20, d.registro.length);
+  if (log) {
+    const r = "R" + d.rodada + " · ";
+    d.registro.unshift(r + log);
+    if (!sobNevoa(c, quem))
+      d.publico.unshift(
+        r +
+          (["dano", "cura"].includes(a) && !quem.grupo
+            ? quem.n + " · " + a
+            : log),
+      );
+  }
+  for (const l of [d.registro, d.publico]) l.length = Math.min(20, l.length);
   c.anterior = antes;
   Object.assign(c, d);
   tokenMesa = Math.min(tokenMesa, Math.max(0, d.combate.length - 1));

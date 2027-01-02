@@ -88,6 +88,9 @@ function instalarPeer() {
     await j.waitForFunction("camp().combate.length===1");
     await j.click('[data-i="combate"]');
     assert.equal(await j.locator('[data-a="mesa-dano"]').count(), 0);
+    // digitado e sem ficha: o grupo não recebe os PV até o mestre liberar
+    assert(!("pv" in (await m.evaluate("mesaPublica(camp()).combate[0]"))));
+    await m.click('[data-a="mesa-grupo"]');
     await m.click('[data-a="mesa-dano"]');
     await j.waitForFunction("camp().combate[0].pv===9");
     await j.click('[data-i="testes"]');

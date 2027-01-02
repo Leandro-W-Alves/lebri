@@ -1,6 +1,6 @@
 // Apenas arquivos do aplicativo. Dados de usuários e chamadas externas nunca entram no cache.
 const prefixo = "forja-core-" + self.registration.scope + "-",
-  versao = prefixo + "6";
+  versao = prefixo + "7";
 const url = (path) => new URL(path, self.registration.scope).href;
 self.addEventListener("install", (event) =>
   event.waitUntil(
