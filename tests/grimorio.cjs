@@ -1,0 +1,71 @@
+const { chromium } = require("playwright-core"),
+  assert = require("node:assert/strict");
+(async () => {
+  const browser = await chromium.launch({
+    channel: process.env.CHANNEL || "chrome",
+  });
+  try {
+    const p = await browser.newPage({ viewport: { width: 375, height: 800 } });
+    p.setDefaultTimeout(3000);
+    const erros = [];
+    p.on("pageerror", (e) => {
+      console.log(e.message);
+      erros.push(e.message);
+    });
+    await p.route(/^https:/, (r) => r.abort());
+    await p.goto(
+      require("url").pathToFileURL(require("path").resolve("index.html")).href,
+    );
+    for (const [m, k, n] of [
+      ["op", "rituais", "Alterar Destino"],
+      ["dnd", "magias", "Bola de Fogo"],
+    ]) {
+      await p.evaluate((m) => {
+        const f = nova(MODELOS[m].dados());
+        DB.fichas.push(f);
+        abrir(f);
+      }, m);
+      assert.equal(
+        await p.locator('[data-id="rituais"],[data-id="magias"]').count(),
+        1,
+      );
+      const acao = (a) => p.click('[data-arcano="' + a + '"]');
+      await p.check(".detalharPericias");
+      await p.fill('[data-k="skills.0.d"]', "2");
+      await p.press('[data-k="skills.0.d"]', "Tab");
+      assert.equal(await p.evaluate(() => S.skills[0].d), 2);
+      await acao("biblioteca");
+      await p.fill(".painelArcano input", n);
+      await p.locator("[data-item]").first().click();
+      await p.click(".camposArcanos button");
+      assert.equal(
+        await p.evaluate((k) => dadosLink(S, false)[k][0].nome, k),
+        n,
+      );
+      await acao("novo");
+      await p.fill("[name=nome]", "Teste");
+      await p.click(".camposArcanos button");
+      await acao("editar");
+      await p.fill("[name=descricao]", "Descrição");
+      await p.click(".camposArcanos button");
+      assert.equal(await p.textContent(".grimorio dd:last-child"), "Descrição");
+      await acao("remover");
+      await p.click(".painelArcano .on");
+      assert.equal(await p.evaluate((k) => S[k].length, k), 1);
+      await p.setInputFiles("#foto", "assets/temas/energia.jpg");
+      await p.waitForSelector("#aplicarFoto:enabled");
+      await p.click('[data-giro="90"]');
+      await p.click('[data-ratio="1:1"]');
+      await p.click("#aplicarFoto");
+      await p.waitForFunction(() => S.foto.startsWith("data:image/jpeg"));
+      const id = await p.evaluate(() => S.id);
+      await p.reload();
+      await p.evaluate((id) => abrir(DB.fichas.find((f) => f.id === id)), id);
+      assert.equal(await p.evaluate((k) => S[k][0].nome, k), n);
+      console.log(m, "OK");
+    }
+    assert.deepEqual(erros, []);
+  } finally {
+    await browser.close();
+  }
+})();

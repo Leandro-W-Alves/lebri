@@ -53,7 +53,7 @@ const {a,i}=b.dataset,c=camp(),val=id=>document.getElementById(id)?.value.trim()
 if(a==="c-criar"||a==="c-editar"){const e=a==="c-editar";return modal(`<h2>${e?"Editar":"Criar"} campanha</h2><p>Nome<input class="largo" id="mn" maxlength="60" placeholder="Nome da campanha" value="${e?esc(c.nome):""}"></p><p>Foto (opcional)<input class="largo" type="file" id="mf" accept="image/*"></p>${bt(e?"c-salvar":"c-nova",e?"Salvar":"Criar campanha","","on")}`)}
 if(a==="c-entrar")return modal(`<h2>Entrar em campanha</h2><p>Código ou link de convite<input class="largo" id="mc" maxlength="500" autocomplete="off"></p><p>Seu nome<input class="largo" id="mj" maxlength="40" value="${esc(DB.eu.nome)}"></p>${bt("c-ok","Entrar","","on")}`);
 if(a==="c-nova"||a==="c-salvar"){const nome=val("mn"),f=document.getElementById("mf").files[0];if(!nome){document.getElementById("mn").focus();return say("Dê um nome à campanha.")}
-return (f?foto(f):Promise.resolve(null)).then(img=>{janela.close();
+return (f?editarFoto(f):Promise.resolve(null)).then(img=>{if(f&&!img)return;janela.close();
 if(a==="c-salvar"){c.nome=nome;if(img)c.foto=img;return mudou(c)}
 const n={id:uid(),codigo:novoCodigo(),nome,foto:img||"",papel:"mestre",jogadores:[],fichas:[],meus:[],mundo:"",notas:"",agenda:[],combate:[],rolagens:[]};DB.campanhas.push(n);save();abrirCamp(n)}).catch(()=>say("Não consegui ler essa imagem."))}
 if(a==="c-ok"){const {codigo,marca}=lerConvite(val("mc"));if(!/^[A-Z2-9]{8}$/.test(codigo))return say("O código tem 8 letras e números.");

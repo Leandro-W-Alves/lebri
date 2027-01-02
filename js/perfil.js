@@ -39,5 +39,5 @@ document.addEventListener("submit",e=>{if(e.target.id!=="entrar")return;e.preven
 document.addEventListener("input",e=>{if(e.target.id==="pn"){DB.eu.nome=e.target.value.trim();clearTimeout(perfil.t);perfil.t=setTimeout(perfilMudou,600);save()}});
 document.addEventListener("change",async e=>{
 const t=e.target;if(t.id==="mostrarSenha"){for(const id of ["ps","ps2"])document.getElementById(id).type=t.checked?"text":"password";return}if(t.id!=="pf"||!t.files[0])return;
-try{DB.eu.foto=await foto(t.files[0],200);perfilMudou();if(pagina==="perfil")perfil()}catch(x){say("Não consegui ler essa imagem.")}
+try{const imagem=await editarFoto(t.files[0],200);t.value="";if(!imagem)return;DB.eu.foto=imagem;perfilMudou();if(pagina==="perfil")perfil()}catch(x){say("Não consegui ler essa imagem.")}
 });

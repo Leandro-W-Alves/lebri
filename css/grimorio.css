@@ -1,0 +1,163 @@
+dialog.editorFoto,
+dialog.painelArcano {
+  width: min(94vw, 680px);
+  max-height: 92dvh;
+  overflow: auto;
+}
+.previaFoto {
+  height: min(48vh, 460px);
+  background: #101820;
+}
+.previaFoto img {
+  max-width: 100%;
+  display: block;
+}
+.ajusteHex {
+  display: flex;
+  align-items: center;
+  height: 50px;
+}
+#guia .ajusteHex :is(button, input) {
+  padding: 0;
+  min-width: 0;
+  width: 42px;
+  height: 45px;
+  font: bold 27px Georgia;
+  text-align: center;
+  appearance: textfield;
+}
+#guia .ajusteHex input {
+  width: 56px;
+  color: white;
+  background: transparent;
+  border: none;
+}
+.ajusteHex input::-webkit-inner-spin-button {
+  appearance: none;
+}
+.gradePericias {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: 4px 10px;
+}
+.gradePericias .sk {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px;
+  padding: 3px 0;
+  align-items: center;
+}
+.gradePericias .sk[hidden] {
+  display: none;
+}
+.gradePericias .sk > .row {
+  margin: 0;
+  gap: 2px;
+}
+.gradePericias .sk > .row:last-child {
+  display: contents;
+}
+.gradePericias .sk select {
+  grid-row: 2;
+  width: 100%;
+}
+.gradePericias .sk .num {
+  width: 45px;
+}
+.card:not(:has(.detalharPericias:checked))
+  .gradePericias
+  .sk
+  :is(select, .num:last-child) {
+  display: none;
+}
+.gradePericias .sk :is(select, .num:last-child) {
+  font-size: 0.8rem;
+}
+.card[data-id="skills"] .con {
+  gap: 3px;
+  margin: 2px 0;
+}
+.card[data-id="skills"] .con :is(input, button) {
+  padding: 3px;
+  font-size: 0.88rem;
+}
+.grimorio {
+  display: grid;
+  grid-template-columns: minmax(155px, 23%) 1fr;
+  gap: 18px;
+  container-type: inline-size;
+}
+.card:is([data-id="rituais"], [data-id="magias"]) {
+  container-type: inline-size;
+}
+.indiceArcano {
+  display: grid;
+  align-content: start;
+  gap: 5px;
+  max-height: 44vh;
+  overflow: auto;
+  padding: 3px;
+}
+.indiceArcano button {
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.indiceArcano small {
+  display: block;
+  opacity: 0.85;
+}
+.grimorio article {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.grimorio h3 {
+  margin: 0;
+}
+.selos {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.selos span {
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  padding: 3px 9px;
+  font-size: 0.85rem;
+}
+.grimorio dl,
+.camposArcanos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr));
+  gap: 12px;
+}
+.grimorio dt,
+.camposArcanos label {
+  font-size: 0.9rem;
+  opacity: 0.92;
+}
+.grimorio dd {
+  margin: 4px 0;
+  white-space: pre-wrap;
+}
+.extenso {
+  grid-column: 1/-1;
+}
+.camposArcanos :is(input, select, textarea) {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+}
+.voltarArcano {
+  margin-top: 10px;
+}
+@container (max-width:520px) {
+  .grimorio {
+    display: block;
+  }
+  .grimorio .indiceArcano {
+    max-height: 145px;
+    margin-bottom: 14px;
+  }
+}

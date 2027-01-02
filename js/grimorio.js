@@ -1,0 +1,210 @@
+const camposArcanos = (op) => ({
+  nome: "Nome",
+  tipo: op ? "Elemento" : "Escola",
+  circulo: "Círculo",
+  livro: "Livro ou fonte",
+  pagina: "Página",
+  tempo: op ? "Execução" : "Tempo de conjuração",
+  alcance: "Alcance",
+  duracao: "Duração",
+  alvo: "Alvo, área ou efeito",
+  resistencia: "Resistência",
+  ...(!op && { componentes: "Componentes" }),
+  dano: "Dano ou cura",
+  descricao: "Descrição",
+  ...(op
+    ? {
+        discente: "Discente · PE, requisitos e efeito",
+        verdadeiro: "Verdadeiro · PE, requisitos e efeito",
+      }
+    : { superior: "Em círculos superiores" }),
+});
+function limparGrimorio(d, estrutura) {
+  const dados = ["op", "dnd"].includes(d.sistemaArcano)
+    ? { sistemaArcano: d.sistemaArcano }
+    : {};
+  for (const k of ["rituais", "magias"]) {
+    if (estrutura || !Array.isArray(d[k])) continue;
+    const campos = Object.keys(camposArcanos(k === "rituais"));
+    dados[k] = d[k]
+      .slice(0, 600)
+      .map((x) =>
+        Object.fromEntries(
+          campos.map((c) => [
+            c,
+            txt(
+              x?.[c],
+              ["descricao", "discente", "verdadeiro", "superior"].includes(c)
+                ? 10000
+                : 200,
+            ),
+          ]),
+        ),
+      )
+      .filter((x) => x.nome);
+  }
+  return dados;
+}
+const selecaoArcana = new WeakMap();
+function tituloCirculo(x) {
+  return String(x.circulo) === "0" ? "Truque" : esc(x.circulo) + "º círculo";
+}
+function grimorio(k) {
+  const op = k === "rituais",
+    lista = S[k] || [],
+    i = selecaoArcana.get(S) ?? 0,
+    x = lista[i] || lista[0];
+  const botao = (a, t, cls = "") =>
+    `<button type="button" data-arcano="${a}" class="${cls}">${t}</button>`;
+  const cab = `<div class="row"><h2 class="grow">${op ? "Rituais" : "Magias"} · ${lista.length}</h2>${botao("biblioteca", "＋ Biblioteca", "on")}${botao("novo", op ? "Criar ritual" : "Criar magia")}</div>`;
+  if (!x)
+    return (
+      cab + '<p class="info">Escolha uma opção da biblioteca ou crie a sua.</p>'
+    );
+  const itens = lista
+    .map((v, j) => [v, j])
+    .sort(([a], [b]) => a.nome.localeCompare(b.nome, "pt-BR"));
+  return (
+    cab +
+    `<div class="grimorio"><div class="indiceArcano">${itens.map(([v, j]) => botao(j, esc(v.nome) + "<small>" + tituloCirculo(v) + "</small>", v === x ? "on" : "")).join("")}</div>
+ <article><div class="row"><h3 class="grow">${esc(x.nome)}</h3>${botao("editar", "Editar")}${botao("remover", "Remover")}</div>
+ <div class="selos">${[
+   esc(x.tipo),
+   tituloCirculo(x),
+   esc(x.livro || "Autoral") + (x.pagina ? " · p. " + esc(x.pagina) : ""),
+ ]
+   .filter(Boolean)
+   .map((t) => "<span>" + t + "</span>")
+   .join("")}</div>
+ <dl>${Object.entries(camposArcanos(op))
+   .slice(5)
+   .filter(([c]) => x[c])
+   .map(
+     ([c, t]) =>
+       `<div class="${textoArcano(c) ? "extenso" : ""}"><dt>${t}</dt><dd>${esc(x[c])}</dd></div>`,
+   )
+   .join("")}</dl></article></div>`
+  );
+}
+function textoArcano(c) {
+  return ["descricao", "discente", "verdadeiro", "superior"].includes(c);
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-arcano]");
+  if (!b) return;
+  const k = b.closest("[data-id]").dataset.id,
+    op = k === "rituais",
+    a = b.dataset.arcano;
+  const lista = S[k] || [],
+    i = selecaoArcana.get(S) ?? 0;
+  function atualizar(j) {
+    selecaoArcana.set(S, j);
+    S[k] = lista;
+    save();
+    render();
+  }
+  if (/^\d+$/.test(a)) {
+    selecaoArcana.set(S, +a);
+    render();
+    return;
+  }
+  const d = document.createElement("dialog");
+  d.className = "painelArcano";
+  document.body.append(d);
+  d.onclose = () => d.remove();
+  function abrir(html) {
+    d.innerHTML =
+      html + '<button type="button" class="voltarArcano">Cancelar</button>';
+    d.querySelector(".voltarArcano").onclick = () => d.close();
+    if (!d.open) d.showModal();
+    d.scrollTop = 0;
+  }
+  if (a === "remover") {
+    abrir(
+      `<h2>Remover ${esc(lista[i].nome)}?</h2><button class="on">Remover da ficha</button>`,
+    );
+    d.querySelector(".on").onclick = () => {
+      lista.splice(i, 1);
+      d.close();
+      atualizar(0);
+    };
+    return;
+  }
+  function editar(x = {}) {
+    abrir(
+      `<h2>${a === "editar" ? "Editar" : "Adicionar"} ${op ? "ritual" : "magia"}</h2><form class="camposArcanos">${Object.entries(
+        camposArcanos(op),
+      )
+        .map(([c, t]) => {
+          const v = esc(x[c] ?? "");
+          return `<label class="${textoArcano(c) ? "extenso" : ""}">${t}${
+            c === "circulo"
+              ? `<select name="circulo">${Array.from(
+                  { length: op ? 4 : 10 },
+                  (_, j) => j + Number(op),
+                )
+                  .map(
+                    (n) =>
+                      `<option value="${n}" ${String(x.circulo) === String(n) ? "selected" : ""}>${tituloCirculo({ circulo: n })}</option>`,
+                  )
+                  .join("")}</select>`
+              : textoArcano(c)
+                ? `<textarea maxlength="10000" rows="3" name="${c}">${v}</textarea>`
+                : `<input name="${c}" maxlength="200" value="${v}" ${c === "nome" ? "required" : ""}>`
+          }</label>`;
+        })
+        .join("")}<button class="on extenso">Salvar na ficha</button></form>`,
+    );
+    d.querySelector("form").onsubmit = (ev) => {
+      ev.preventDefault();
+      const obj = Object.fromEntries(new FormData(ev.target));
+      obj.nome = obj.nome.trim();
+      if (!obj.nome) return ev.target.elements.nome.focus();
+      const j = a === "editar" ? i : lista.length;
+      lista[j] = obj;
+      d.close();
+      atualizar(j);
+    };
+  }
+  if (a !== "biblioteca") return editar(a === "editar" ? lista[i] : {});
+  const livros = op
+    ? "Ordem Paranormal RPG v1.3"
+    : "D&D · Livro do Jogador 2024";
+  const dados = catalogoArcano[op ? "op" : "dd"];
+  const tipos = [...new Set(dados.flatMap((x) => x.tipo.split(" / ")))].sort();
+  abrir(
+    `<h2>Biblioteca de ${k}</h2><p>${livros}</p><div class="row"><input type="search" class="grow" placeholder="Pesquisar por nome"><select aria-label="Tipo"><option value="">${op ? "Todos os elementos" : "Todas as escolas"}</option>${tipos.map((t) => "<option>" + esc(t) + "</option>").join("")}</select><select aria-label="Círculo"><option value="">Todos os círculos</option>${Array.from(
+      { length: op ? 4 : 10 },
+      (_, j) => j + Number(op),
+    )
+      .map(
+        (n) => `<option value="${n}">${tituloCirculo({ circulo: n })}</option>`,
+      )
+      .join("")}</select></div><div class="indiceArcano"></div>`,
+  );
+  const [q, t, c] = d.querySelectorAll("input,select"),
+    alvo = d.querySelector(".indiceArcano");
+  function pesquisar() {
+    alvo.innerHTML =
+      dados
+        .map((v, j) =>
+          semAc(v.nome).includes(semAc(q.value)) &&
+          v.tipo.includes(t.value) &&
+          (!c.value || String(v.circulo) === c.value)
+            ? `<button data-item="${j}">${esc(v.nome)}<small>${esc(v.tipo)} · ${tituloCirculo(v)} · p. ${v.pagina}</small></button>`
+            : "",
+        )
+        .join("") || "Nenhum resultado.";
+    alvo.scrollTop = 0;
+  }
+  d.oninput = pesquisar;
+  pesquisar();
+  q.focus();
+  alvo.onclick = (ev) => {
+    const el = ev.target.closest("[data-item]");
+    if (el) {
+      d.oninput = null;
+      editar({ ...dados[el.dataset.item], livro: livros });
+    }
+  };
+});

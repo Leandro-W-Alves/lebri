@@ -299,7 +299,7 @@ function atributosGuia() {
     (g.passo === 2 && !g.manual
       ? '<button type="button" data-passo="sugerir">Usar distribuição sugerida</button>'
       : "") +
-    `<p class="gnota" id="saldoGuia" aria-live="polite">${txt}</p><div class="gatrib">${g.f.attrs.map((a, i) => `<div><label for="ga${i}">${esc(a.n)}</label><div><button type="button" data-ajuste="-1" data-pos="${i}" aria-label="Diminuir ${esc(a.n)}">−</button><input id="ga${i}" data-valor="${i}" type="number" required min="${min}" max="${max}" value="${g.valores[i]}"><button type="button" data-ajuste="1" data-pos="${i}" aria-label="Aumentar ${esc(a.n)}">+</button></div></div>`).join("")}</div>` +
+    `<p class="gnota" id="saldoGuia" aria-live="polite">${txt}</p>${rodaAtributos(g,min,max)}` +
     (dd && g.metodo !== "Compra de pontos"
       ? "<p class='dica'>Troque os valores entre os campos para reorganizá-los.</p>"
       : "")
@@ -669,7 +669,7 @@ janela.addEventListener("change", async (e) => {
   const g = guia;
   g.carregando = true;
   try {
-    g.foto = await foto(e.target.files[0]);
+    g.foto = (await editarFoto(e.target.files[0])) || g.foto;
     if (g === guia && janela.open && janela.querySelector("#guia"))
       desenharGuia();
   } catch {

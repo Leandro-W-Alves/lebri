@@ -1,6 +1,6 @@
 // Coordenadas da prévia. Cada anel distribui os centros em intervalos angulares iguais.
-function rodaAtributos() {
-  const lista = S.attrs.map((a, i) => ({ ...a, i }));
+function rodaAtributos(g,min,max) {
+  const lista = (g ? g.f.attrs : S.attrs).map((a, i) => ({ ...a, i, v:g ? g.valores[i] : a.v }));
   const ordem = ["Agilidade", "Intelecto", "Vigor", "Presença", "Força"];
   if (
     lista.some((a) => a.n === "Intelecto") &&
@@ -20,7 +20,7 @@ function rodaAtributos() {
     `<text class="${cls}" y="${y}" font-size="${tam}" fill="${cor}">${esc(v)}</text>`;
   const anel = (r, cor, w = 1) =>
     `<circle r="${r}" stroke="${cor}" stroke-width="${w}" fill="none"/>`;
-  const titulo = S.jogo ? (ehModelo() ? S.modelo : S.nome) : "Modo edição";
+  const titulo = g ? "Distribuir" : S.jogo ? (ehModelo() ? S.modelo : S.nome) : "Modo edição";
   let fundo = "",
     pecas = "",
     r = 195;
@@ -58,8 +58,8 @@ function rodaAtributos() {
         "rotuloHex",
       );
       pecas += `<g transform="translate(${x} ${y}) scale(${escala})">
-${botao("attr", (ehObl() ? "Consultar " : "Rolar ") + nome + " · " + a.v, "rodaTeste", `<polygon points="${hex(84)}" fill="#0e1626" stroke="#49727e" stroke-width="1.5"/><polygon points="${hex(78)}" fill="url(#hexBase)" stroke="#6fc9ba" stroke-width="2"/>${texto(-36, sigla, 17, "#8ce3ce", "sigla") + texto(13, a.v, Math.min(51, 165 / String(a.v).length), "#fffaf0", "valor") + (S.jogo ? rotulo : "")}`)}
-${S.jogo ? "" : botao("atrib-editar", "Editar " + nome, "rodaNome", '<rect x="-62" y="16" width="124" height="45" fill="transparent"/>' + rotulo) + botao("atrib-remover", "Remover " + nome, "rodaMenos", '<circle cx="58" cy="-34" r="25" fill="transparent"/><circle cx="58" cy="-34" r="15" fill="#412c38" stroke="#e1928b"/><path d="M52 -34h12" stroke="#ffb3a5" stroke-width="2"/>')}
+${g ? `<polygon points="${hex(80)}" fill="url(#hexBase)" stroke="#6fc9ba" stroke-width="2"/>${texto(-35,sigla,18,"#8ce3ce")}${rotulo}<foreignObject x="-70" y="-26" width="140" height="50"><div xmlns="http://www.w3.org/1999/xhtml" class="ajusteHex"><button type="button" data-ajuste="-1" data-pos="${i}" aria-label="Diminuir ${esc(nome)}">−</button><input id="ga${i}" aria-label="${esc(nome)}" data-valor="${i}" type="number" required min="${min}" max="${max}" value="${a.v}"/><button type="button" data-ajuste="1" data-pos="${i}" aria-label="Aumentar ${esc(nome)}">+</button></div></foreignObject>` : botao("attr", (ehObl() ? "Consultar " : "Rolar ") + nome + " · " + a.v, "rodaTeste", `<polygon points="${hex(84)}" fill="#0e1626" stroke="#49727e" stroke-width="1.5"/><polygon points="${hex(78)}" fill="url(#hexBase)" stroke="#6fc9ba" stroke-width="2"/>${texto(-36, sigla, 17, "#8ce3ce", "sigla") + texto(13, a.v, Math.min(51, 165 / String(a.v).length), "#fffaf0", "valor") + (S.jogo ? rotulo : "")}`)}
+${g || S.jogo ? "" : botao("atrib-editar", "Editar " + nome, "rodaNome", '<rect x="-62" y="16" width="124" height="45" fill="transparent"/>' + rotulo) + botao("atrib-remover", "Remover " + nome, "rodaMenos", '<circle cx="58" cy="-34" r="25" fill="transparent"/><circle cx="58" cy="-34" r="15" fill="#412c38" stroke="#e1928b"/><path d="M52 -34h12" stroke="#ffb3a5" stroke-width="2"/>')}
 </g>`;
     }
     inicio += n;
@@ -70,8 +70,7 @@ ${S.jogo ? "" : botao("atrib-editar", "Editar " + nome, "rodaNome", '<rect x="-6
 ${fundo + anel(117, "#495668") + anel(104, "#bc9962") + anel(98, "#61533e")}
 <g stroke="#edc685" stroke-width="1.6" fill="none" transform="translate(0 -39)"><path d="M0 -17 16 -9V9L0 18 -16 9V-9ZM-16 -9H16L0 18ZM-16 9 0 -17 16 9Z"/></g>
 ${texto(12, "Atributos", 31, "#f2cd90", "valor") + texto(43, (titulo || "Lebri").slice(0, 18).toUpperCase(), 12, "#b3bfd0", "sigla")}
-<path d="M-33 63H-7L0 59 7 63H33M-7 63L0 67 7 63" fill="none" stroke="#ae9160"/>${pecas}</svg></div>
-<div class="rodaFim">${S.jogo ? `<span>${ehObl() ? "Teste pelos Conhecimentos ou Regiões do corpo" : "Clique no valor para rolar o teste"}</span><small id="regraAttr">${esc(dicaAttr(lista[0]?.i))}</small>` : bt("atrib-adicionar", "＋ Adicionar atributo", "", "on") + "<small>Clique no nome para editar o atributo.</small>"}</div>`;
+<path d="M-33 63H-7L0 59 7 63H33M-7 63L0 67 7 63" fill="none" stroke="#ae9160"/>${pecas}</svg></div>` + (g ? "" : `<div class="rodaFim">${S.jogo ? `<span>${ehObl() ? "Teste pelos Conhecimentos ou Regiões do corpo" : "Clique no valor para rolar o teste"}</span><small id="regraAttr">${esc(dicaAttr(lista[0]?.i))}</small>` : bt("atrib-adicionar", "＋ Adicionar atributo", "", "on") + "<small>Clique no nome para editar o atributo.</small>"}</div>`);
 }
 function dicaAttr(i) {
   const a = S.attrs[i];

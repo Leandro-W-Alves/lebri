@@ -11,12 +11,12 @@ const barra=(n,v,c)=>({n,v,m:v,c});
 const ident=(...n)=>n.map(n=>({n,t:""}));
 const num_=(o)=>Object.entries(o).map(([n,v])=>({n,v}));
 const MODELOS={
-op:{nome:"Ordem Paranormal 1",dados:()=>({sis:"rk",dado:"20",cor:"#8e44ad",nivel:{n:"NEX",v:"5%"},ident:ident("Origem","Classe","Trilha","Patente"),
+op:{nome:"Ordem Paranormal 1",dados:()=>({sistemaArcano:"op",sis:"rk",dado:"20",cor:"#8e44ad",nivel:{n:"NEX",v:"5%"},ident:ident("Origem","Classe","Trilha","Patente"),
 attrs:atr(1,"Agilidade","Força","Intelecto","Presença","Vigor"),
 bars:[barra("Pontos de Vida",10,"#c0392b"),barra("Pontos de Esforço",2,"#d4a017"),barra("Sanidade",12,"#2e86c1")],
 defs:num_({"Defesa":11,"Deslocamento (m)":9}),
 skills:peri("Agilidade:Acrobacia,Crime,Furtividade,Iniciativa,Pilotagem,Pontaria,Reflexos;Força:Atletismo,Luta;Intelecto:Atualidades,Ciências,Investigação,Medicina,Ocultismo,Profissão,Sobrevivência,Tática,Tecnologia;Presença:Adestramento,Artes,Diplomacia,Enganação,Intimidação,Intuição,Percepção,Religião,Vontade;Vigor:Fortitude").sort((a,b)=>a.n.localeCompare(b.n)),skt:arvoreOP()})},
-dnd:{nome:"D&D 5.5",dados:()=>({sis:"as",dado:"20",cor:"#a93226",nivel:{n:"Nível",v:"1"},ident:ident("Classe","Subclasse","Espécie","Antecedente"),
+dnd:{nome:"D&D 5.5",dados:()=>({sistemaArcano:"dnd",sis:"as",dado:"20",cor:"#a93226",nivel:{n:"Nível",v:"1"},ident:ident("Classe","Subclasse","Espécie","Antecedente"),
 attrs:atr(10,"Força","Destreza","Constituição","Inteligência","Sabedoria","Carisma"),
 bars:[barra("Pontos de Vida",10,"#c0392b"),barra("Dados de Vida",1,"#2e86c1")],
 defs:num_({"Classe de Armadura":10,"Bônus de Proficiência":2,"Deslocamento (m)":9,"Percepção Passiva":10}),
