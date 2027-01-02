@@ -80,14 +80,6 @@ header,.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom
 .bar{height:14px;background:var(--line);border-radius:8px;overflow:hidden;margin-bottom:6px}
 .bar i{display:block;height:100%}
 .face{width:72px;height:72px;border-radius:50%;object-fit:cover;border:2px solid var(--ac);display:grid;place-items:center}
-.sk{display:flex;flex-wrap:wrap;column-gap:4px;border-bottom:1px solid var(--line);margin-bottom:5px}
-.sk>.row{margin-bottom:5px;flex-wrap:nowrap}
-.sk>.row:first-child{flex:1 1 140px;min-width:0}
-.sk[hidden]{display:none}
-.sk>.row:last-child{margin-left:auto}
-.sk select{width:112px}
-.sk .num,.cab span+span{width:46px}
-.sk input,.sk select,.sk button{padding:3px;font-size:.88rem}
 .cab{display:flex;justify-content:flex-end;gap:6px;color:var(--mut);font-size:.85rem;text-align:center}
 .cab span:first-child{width:112px}
 .tabs{justify-content:center}

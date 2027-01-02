@@ -68,7 +68,7 @@ const valAtr=k=>S.attrs.find(a=>a.n===ATR[k]);
 // grau da perícia (0 a 3), sem contar transformações, passivas ligadas e bônus da árvore que não são treinamento nem o ramo "fora"
 function grauDe(nome,fora){
 const s=S.skills.find(s=>s.n===nome);if(!s)return 0;
-let b=(+s.b||0)-bonusAtivo("skill",nome);for(const n of ar().nos)if(n.on)for(const e of n.ap||[])if(e.tp==="skill"&&e.alvo===nome&&(!e.tr||n===fora))b-=e.v;
+let b=(+s.b||0)-(+s.adicional||0)-bonusAtivo("skill",nome);for(const n of ar().nos)if(n.on)for(const e of n.ap||[])if(e.tp==="skill"&&e.alvo===nome&&(!e.tr||n===fora))b-=e.v;
 return Math.max(0,Math.min(3,Math.floor(b/5)));
 }
 const GRAUS=["destreinado","treinado","veterano","expert"];

@@ -232,7 +232,7 @@ const foto=()=>JSON.stringify([S.dnd,S.bars,S.skills,S.defs,S.ident]),antes=foto
 if(!S.dnd){
 S.dnd={sk:{},b:{},id:{},man:{}};
 // proficiências que o usuário já tinha posto à mão, para não somar duas vezes
-for(const s of S.skills){const v=s.b-extraDD("skill",s.n);if([pf,2*pf].includes(v))S.dnd.man[s.n]=v}
+for(const s of S.skills){const v=s.b-(+s.adicional||0)-extraDD("skill",s.n);if([pf,2*pf].includes(v))S.dnd.man[s.n]=v}
 }
 const a=S.dnd,tem_=(o,k)=>o&&Object.hasOwn(o,k);
 // PV

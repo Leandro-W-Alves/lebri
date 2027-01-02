@@ -35,53 +35,6 @@ dialog.painelArcano {
 .ajusteHex input::-webkit-inner-spin-button {
   appearance: none;
 }
-.gradePericias {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
-  gap: 4px 10px;
-}
-.gradePericias .sk {
-  margin: 0;
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 2px;
-  padding: 3px 0;
-  align-items: center;
-}
-.gradePericias .sk[hidden] {
-  display: none;
-}
-.gradePericias .sk > .row {
-  margin: 0;
-  gap: 2px;
-}
-.gradePericias .sk > .row:last-child {
-  display: contents;
-}
-.gradePericias .sk select {
-  grid-row: 2;
-  width: 100%;
-}
-.gradePericias .sk .num {
-  width: 45px;
-}
-.card:not(:has(.detalharPericias:checked))
-  .gradePericias
-  .sk
-  :is(select, .num:last-child) {
-  display: none;
-}
-.gradePericias .sk :is(select, .num:last-child) {
-  font-size: 0.8rem;
-}
-.card[data-id="skills"] .con {
-  gap: 3px;
-  margin: 2px 0;
-}
-.card[data-id="skills"] .con :is(input, button) {
-  padding: 3px;
-  font-size: 0.88rem;
-}
 .grimorio {
   display: grid;
   grid-template-columns: minmax(155px, 23%) 1fr;

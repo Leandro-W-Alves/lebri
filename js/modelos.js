@@ -35,7 +35,7 @@ attrs:itens("attrs").map(x=>({n:txt(x?.n),v:val(x?.v,sis==="as"?10:sis==="obl"?0
 bars:itens("bars").filter(x=>!soEstrutura||!x?.no).map(x=>({n:txt(x?.n),...barra(x),n:txt(x?.n),c:cor(x?.c,"#2e86c1")})),
 defs:itens("defs").map(x=>({n:txt(x?.n),v:val(x?.v,0),...(Array.isArray(x?.de)&&{de:[txt(x.de[0]),txt(x.de[1])],b:val(x.b,0)})})),
 ...limparGrimorio(d,soEstrutura),
-skills:itens("skills").map(x=>({n:txt(x?.n),a:txt(x?.a),b:val(x?.b,0),d:val(x?.d,0),...(x&&"e" in x&&{e:!soEstrutura&&!!x.e})})),
+skills:itens("skills").map(x=>({...(x?.nota&&{nota:txt(x.nota,4000)}),...(x?.adicional!=null&&{adicional:val(x.adicional,0)}),n:txt(x?.n),a:txt(x?.a),b:val(x?.b,0),d:val(x?.d,0),...(x&&"e" in x&&{e:!soEstrutura&&!!x.e})})),
 moedas:itens("moedas").map(x=>({n:txt(x?.n),v:val(x?.v,0),q:0})),
 itens:soEstrutura?[]:itens("itens").map(x=>({...equipo(x),...(x&&"dano" in x&&{dano:txt(x.dano,30)}),n:txt(x?.n),q:n(x?.q),p:n(x?.p),t:txt(x?.t,2000)})),
 armas:soEstrutura?[]:itens("armas").map(x=>({...equipo(x),n:txt(x?.n),dano:txt(x?.dano,30),t:txt(x?.t,2000),...(d.criatura&&{d:n(x?.d),b:n(x?.b)})})),

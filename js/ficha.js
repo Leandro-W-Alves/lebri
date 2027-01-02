@@ -62,13 +62,9 @@ const SIS={rk:"Roll and Keep",as:"Ability Scores",gather:"Gather",obl:"Oblívio 
 const dn=d=>d==="F"?"±":"D"+esc(d);
 const ico=d=>`<i class="die-i d${["4","6","8","10","12","20","F"].includes(d)?d:"20"}">${d==="F"?"±":esc(d)}</i>`;
 let pop=false;
-const periciasExpandidas=new WeakSet();
 function render(){
 const mudou=calcularDD();if(recalcular()||mudou)save();
 const R=document.documentElement;R.dataset.t=S.tema;R.style.setProperty("--ac",S.cor);
-let skills=S.skills.map((x,i)=>[x,i]);
-if(S.ordem==="az")skills.sort((a,b)=>a[0].n.localeCompare(b[0].n));
-if(S.ordem==="bonus")skills.sort((a,b)=>b[0].b-a[0].b);
 const opt=(v,t,s)=>`<option value="${esc(v)}" ${v===s?"selected":""}>${esc(t)}</option>`;
 const cri=!!S.criatura,obl=ehObl(),nomes={...(cri?T_CRI:T),...(obl&&(cri?T_OBL_CRI:T_OBL))},titulo=id=>id==="nivel"?S.nivel.n:nomes[id]||S.blocos.find(b=>b.id===id)?.n||"Bloco sem nome";
 const abas=obl?(cri?ABAS_OBL_CRI:ABAS_OBL):cri?ABAS_CRI:{transf:"Transformações",passivas:"Passivas",desc:"Descrição",arvore:"Árvore de habilidades"};
@@ -83,7 +79,7 @@ attrs:`<div class="row sis"><strong class="grow">✦ LebriFichas</strong>${S.jog
 ident:card(nomes.ident,S.ident.map((x,i)=>`<div class="row">${inp(`ident.${i}.n`,x.n,"rotulo")}${inp(`ident.${i}.t`,x.t)}${del("ident",i)}</div>`).join("")+add("ident",cri?"Característica":"Raça, classe ou origem")),
 bars:card("Recursos",botoesBarras()+S.bars.map((x,i)=>x.oc?"":`<div class="row">${inp(`bars.${i}.n`,x.n)}<input class="ed" type="color" data-k="bars.${i}.c" value="${esc(x.c)}">${del("bars",i)}</div><div class="bar"><i style="width:${Math.max(0,Math.min(100,x.v/x.m*100||0))}%;background:${esc(x.c)}"></i></div><div class="row">${[-5,-1].map(n=>`<button data-a="step" data-i="${i}" data-n="${n}">${n}</button>`).join("")}${num(`bars.${i}.v`,x.v)} / ${num(`bars.${i}.m`,x.m)}${[1,5].map(n=>`<button data-a="step" data-i="${i}" data-n="${n}">+${n}</button>`).join("")}</div>`).join("")+add("bars","Barra")),
 defs:card("Defesas",S.defs.map((x,i)=>`<div class="row">${inp(`defs.${i}.n`,x.n)}${num(`defs.${i}.v`,x.v)}${del("defs",i)}</div>`).join("")+add("defs","Defesa")),
-skills:card(nomes.skills,`<div class="row"><input class="grow" id="busca" placeholder="Buscar perícia"><select data-k="ordem" aria-label="Ordem">${opt("padrao","Padrão",S.ordem)}${opt("az","A–Z",S.ordem)}${opt("bonus","Maior bônus",S.ordem)}</select></div><label class="row"><input type="checkbox" class="detalharPericias" ${periciasExpandidas.has(S)?"checked":""}> Atributo e dados extras</label><div class="gradePericias">`+skills.map(([x,i])=>`<div class="sk"><div class="row"><button data-a="skill" data-i="${i}" title="Rolar">🎲</button>${inp(`skills.${i}.n`,x.n)}${del("skills",i)}</div><div class="row"><select data-k="skills.${i}.a" aria-label="Atributo" title="Atributo">${S.attrs.map(a=>opt(a.n,a.n,x.a)).join("")}</select>${num(`skills.${i}.b`,x.b,'title="Bônus"')}${num(`skills.${i}.d`,x.d,'title="Dados extras"')}</div></div>`).join("")+"</div>"+add("skills","Perícia")),
+skills:blocoPericias(nomes.skills),
 habs:card("Habilidades",texts("habs","Habilidade")),
 moedas:card("Riqueza",S.moedas.map((x,i)=>`<div class="row">${inp(`moedas.${i}.n`,x.n)}${del("moedas",i)}</div><div class="big">${(+x.v).toLocaleString("pt-BR",{minimumFractionDigits:2})}</div><div class="row">${num(`moedas.${i}.q`,x.q,'step="0.01"')}<button data-a="money" data-i="${i}" data-n="1">Adicionar</button><button data-a="money" data-i="${i}" data-n="-1">Gastar</button></div>`).join("")+add("moedas","Nova moeda")),
 itens:card(nomes.itens,S.itens.map((x,i)=>`<div class="row">${inp(`itens.${i}.n`,x.n)}${del("itens",i)}</div><div class="row">Qtd ${num(`itens.${i}.q`,x.q)} Peso ${num(`itens.${i}.p`,x.p,'step="0.1"')}</div>`).join("")+`<p>Carga total: ${+carga.toFixed(2)}</p>`+add("itens","Item")),
@@ -171,8 +167,6 @@ save();render();
 
 document.addEventListener("input",e=>{
 const t=e.target;
-if(t.classList.contains("detalharPericias")){if(t.checked)periciasExpandidas.add(S);else periciasExpandidas.delete(S);return}
-if(t.id==="busca"){document.querySelectorAll(".sk").forEach(r=>r.hidden=!r.querySelector("input").value.toLowerCase().includes(t.value.toLowerCase()));return}
 if(!t.dataset.k)return;
 const p=t.dataset.k.split("."),last=p.pop(),o=p.reduce((o,k)=>o[k],S);
 if(p[0]==="attrs"&&last==="n")S.skills.forEach(s=>{if(s.a===o.n)s.a=t.value});

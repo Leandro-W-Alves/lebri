@@ -64,10 +64,7 @@ const { chromium } = require("playwright-core"),
         1,
       );
       const acao = (a) => p.click('[data-arcano="' + a + '"]');
-      await p.check(".detalharPericias");
-      await p.fill('[data-k="skills.0.d"]', "2");
-      await p.press('[data-k="skills.0.d"]', "Tab");
-      assert.equal(await p.evaluate(() => S.skills[0].d), 2);
+
       await acao("biblioteca");
       if (m === "op") {
         const categoria = '.painelArcano [aria-label="Categoria"]';

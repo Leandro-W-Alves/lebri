@@ -1,0 +1,221 @@
+.painelPer {
+  container-type: inline-size;
+}
+.perBarra,
+.perBarra > div,
+.perItem > div,
+.perItem strong,
+.perDialog footer,
+.perSoma > div {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.perBarra {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-bottom: 7px;
+}
+.perBarra input {
+  flex: 1;
+  min-width: 80px;
+  width: 0;
+}
+.perBarra :is(input, select, button) {
+  padding: 5px 7px;
+  font-size: 0.86rem;
+}
+.perBarra button[aria-pressed="true"] {
+  background: var(--ac);
+  color: white;
+  border-color: var(--ac);
+}
+.perItens {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 96px), 1fr));
+  gap: 3px;
+  margin: 8px 0;
+}
+.perItem {
+  display: grid;
+  align-content: space-between;
+  min-width: 0;
+  border-radius: 9px;
+  padding: 3px 0;
+  border: 1px solid transparent;
+}
+.perItem:is(:hover, :focus-within) {
+  background: color-mix(in srgb, var(--ac) 9%, transparent);
+  border-color: var(--line);
+}
+.perItem button {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  min-width: 0;
+  color: var(--ink);
+  font-size: 0.86rem;
+  padding: 2px;
+  line-height: 1.15;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.perItem [data-a="skill"] {
+  display: grid;
+  gap: 3px;
+  justify-items: center;
+  align-items: center;
+  width: 100%;
+}
+.perItem strong {
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+.perItem .icone {
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+.perItem strong .icone {
+  width: 21px;
+  height: 21px;
+  color: var(--mut);
+}
+.perItem small {
+  color: var(--mut);
+  font-size: 0.73rem;
+}
+.perItem span {
+  font-weight: 600;
+}
+.perItem[data-grau="1"] span,
+.perLegenda [data-grau="1"] {
+  color: light-dark(#087654, #65d7aa);
+}
+.perItem[data-grau="2"] span,
+.perLegenda [data-grau="2"] {
+  color: light-dark(#185cba, #7ebdff);
+}
+.perItem[data-grau="3"] span,
+.perLegenda [data-grau="3"] {
+  color: light-dark(#8e5700, #ffd27b);
+}
+.perItem > div {
+  justify-content: center;
+  margin-top: 2px;
+}
+.perItem [data-per] {
+  display: grid;
+  place-items: center;
+  width: 31px;
+  height: 28px;
+  color: light-dark(#096387, #74d7f7);
+}
+.perItem [data-per="editar"] {
+  color: light-dark(#875100, #f5c06b);
+}
+.perItem [data-per]:hover {
+  background: color-mix(in srgb, currentColor 15%, transparent);
+}
+.perItens.perLista {
+  display: block;
+}
+.perLista .perItem {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+}
+.perLista [data-a="skill"] {
+  grid-template-columns: auto 1fr;
+  text-align: left;
+  justify-items: start;
+  column-gap: 7px;
+}
+.perLista strong {
+  grid-row: span 2;
+  min-width: 47px;
+}
+@container (min-width:365px) {
+  .perLista [data-a="skill"] {
+    grid-template-columns: auto 1fr auto;
+  }
+  .perLista strong {
+    grid-row: auto;
+  }
+}
+dialog.perDialog {
+  width: min(94vw, 450px);
+  max-height: 92dvh;
+  overflow: auto;
+  padding: 18px;
+}
+.perDialog form,
+.perDialog label,
+.perSoma {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.perDialog label {
+  gap: 4px;
+  font-size: 0.92rem;
+}
+.perDialog :is(input, textarea, select) {
+  width: 100%;
+  min-width: 0;
+}
+.perDialog :is(h2, h3, p) {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.perDialog h2 {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 10px;
+}
+.perNumeros {
+  display: flex;
+  gap: 10px;
+}
+.perNumeros label {
+  flex: 1;
+}
+.perSoma {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+  gap: 5px;
+  font-size: 0.92rem;
+}
+.perSoma > div {
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+}
+.perSoma > div:last-child {
+  border-top: 1px solid var(--line);
+  padding-top: 7px;
+  font-weight: bold;
+}
+.perDialog footer {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+.perDialog footer button {
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.perExcluir {
+  margin-right: auto;
+}
+.perNota {
+  white-space: pre-wrap;
+}
+
+.perLegenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  font-size: 0.82rem;
+  margin-bottom: 8px;
+}

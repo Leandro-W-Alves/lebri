@@ -1,4 +1,5 @@
 const formas = {
+  lapis: "M4 16 16 4a3 3 0 0 1 4 4L8 20l-5 1 1-5ZM14 6l4 4M4 16l4 4",
   inicio: "M3 10 12 3l9 7v11h-6v-7H9v7H3Z",
   personagens:
     "M12 2 5 6 3 15l4 5 5 2 5-2 4-5-2-9Z M6 14l6-7 6 7-6 5Z M10 13v1m4-1v1",
