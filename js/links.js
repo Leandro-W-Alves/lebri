@@ -169,6 +169,7 @@ async function acaoLink(b) {
     if (modelo) return abrir(guardarModelo(f.modelo, f));
     const copia = nova(f);
     DB[f.criatura ? "criaturas" : "fichas"].push(copia);
+    if(f.criatura)pessoalBest();
     save();
     return abrir(copia);
   }

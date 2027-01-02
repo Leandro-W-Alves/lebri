@@ -1,0 +1,148 @@
+.bibliotecaBest {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+.bibliotecaBest aside,
+.prevBest details,
+#cardsBest article {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+  padding: 14px;
+  min-width: 0;
+}
+.bibliotecaBest aside {
+  display: grid;
+  gap: 9px;
+}
+.bibliotecaBest aside button {
+  text-align: left;
+}
+.bibliotecaBest select,
+.bibliotecaBest input {
+  max-width: 100%;
+  min-width: 0;
+}
+.bibliotecaBest section > .row > * {
+  flex: 1 1 140px;
+}
+.bibliotecaBest section > .row input {
+  flex: 3 1 260px;
+}
+#cardsBest {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(min(228px, 100%), 1fr));
+}
+#cardsBest article {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: border-color 0.15s;
+}
+#cardsBest article:hover {
+  border-color: var(--ouro);
+}
+#cardsBest .verBest {
+  display: grid;
+  gap: 14px;
+  border: none;
+  text-align: left;
+  background: none;
+  color: var(--ink);
+  padding: 0;
+  white-space: normal;
+  flex: 1;
+  overflow-wrap: anywhere;
+  text-transform: none;
+}
+.verBest span,
+.prevBest details > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.verBest strong {
+  font-size: 1.15rem;
+}
+.verBest em {
+  color: var(--ouro);
+  font-style: normal;
+}
+.verBest > small {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+  align-self: end;
+}
+#cardsBest .row button {
+  font-size: 0.8rem;
+  padding: 6px;
+  flex: auto;
+}
+#pagBest {
+  justify-content: center;
+  margin: 18px auto;
+}
+dialog:has(.prevBest) {
+  width: min(920px, 95vw);
+  max-height: 90dvh;
+  overflow: auto;
+}
+.prevBest {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+.prevBest details:last-child {
+  grid-column: 1/-1;
+}
+.prevBest summary {
+  font-weight: bold;
+  cursor: pointer;
+  color: var(--ouro);
+  padding: 5px;
+}
+.prevBest details > div {
+  border-top: 1px solid var(--line);
+  padding: 7px 0;
+}
+.prevBest b {
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.prevBest p {
+  white-space: pre-line;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 760px) {
+  .bibliotecaBest,
+  .prevBest {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bibliotecaBest aside {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .bibliotecaBest aside h2,
+  .bibliotecaBest hr {
+    display: none;
+  }
+}
+.camposBest {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.camposBest input {
+  width: 100%;
+}
+.prevBest details details {
+  margin-top: 8px;
+  padding: 6px;
+  font-size: 0.9rem;
+}
