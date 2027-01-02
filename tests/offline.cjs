@@ -5,7 +5,7 @@ const http = require("node:http"),
 const server = http.createServer((req, res) => {
   const path = req.url === "/" ? "index.html" : req.url.slice(1);
   if (
-    !/^(index\.html|sw\.js|app\.webmanifest|forja\.svg|assets\/temas\/\w+\.(png|jpg)|(js|css)\/[\w.-]+)$/.test(
+    !/^(index\.html|sw\.js|app\.webmanifest|forja\.svg|assets\/temas\/\w+\.(png|jpg|svg)|(js|css)\/[\w.-]+)$/.test(
       path,
     ) ||
     !fs.existsSync(path)
@@ -40,7 +40,7 @@ const server = http.createServer((req, res) => {
     await p.reload();
     await p.click('#nav [data-v="perfil"]');
     const imagens = p.locator(".capaTema img");
-    assert.equal(await imagens.count(), 8);
+    assert.equal(await imagens.count(), 18);
     await imagens.evaluateAll(lista => Promise.all(lista.map(img => img.decode())));
     await p.click('[data-escolha="noite"]');
     await p.click('[data-tema-acao="aplicar"]');

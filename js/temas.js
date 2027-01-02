@@ -4,7 +4,33 @@ const ambientes = {
   noite: "Noite Eterna",
   desejo: "Desejo Corrupto",
   realidade: "Fragmento Irreal",
+  sangue: "Êxtase Escarlate",
+  conhecimento: "Escrituras do Infinito",
+  energia: "Ruptura Caótica",
+  morte: "Espiral do Fim",
+  medo: "Além da Membrana",
 };
+const elementosOrdem = {
+  sangue: "Sangue",
+  conhecimento: "Conhecimento",
+  energia: "Energia",
+  morte: "Morte",
+  medo: "Medo",
+};
+const colecoesTema = ["Todos", "Lebri", "Elementos", "Ordem Paranormal"];
+const arteOrdem = '<span class="arteOrdem" aria-hidden="true"></span>';
+let filtroTema = 0;
+function cartaoTema(id, p, salvo) {
+  const elemento = elementosOrdem[id];
+  const grupo = id === "original" ? 1 : elemento ? 3 : 2;
+  const capa =
+    id === "original"
+      ? panorama()
+      : `<img src="assets/temas/${id}.jpg" alt=""><img class="seloTema" src="assets/temas/${elemento ? "simbolos.svg#"+id : id+".png"}" alt="">`;
+  return `<button type="button" data-escolha="${id}" data-grupo="${grupo}" ${filtroTema && grupo !== filtroTema ? "hidden" : ""} aria-pressed="${p.nome === id}">
+  <span class="capaTema">${capa}</span><small>${elemento || colecoesTema[grupo]}</small><strong>${ambientes[id]}</strong>
+  <small>${salvo.nome === id ? "✓ Aplicado" : p.nome === id ? "Em prévia" : "Visualizar"}</small></button>`;
+}
 let previaTema;
 function preferenciasTema(p) {
   return {
@@ -71,12 +97,10 @@ function painelTemas() {
   const opcao = (k, n) =>
     `<label><input type="checkbox" data-opcao="${k}" ${p[k] ? "checked" : ""}> ${n}</label>`;
   return `<section class="card" id="aparencia"><h2>Aparência</h2>
- <p class="dica">Escolha um cenário para experimentar em todo o site.</p>
- <div class="galeriaTemas">${Object.entries(ambientes)
-   .map(
-     ([id, nome]) =>
-       `<button type="button" data-escolha="${id}" aria-pressed="${p.nome === id}"><span class="capaTema">${id === "original" ? panorama() : `<img src="assets/temas/${id}.jpg" alt=""><img class="seloTema" src="assets/temas/${id}.png" alt="">`}</span><strong>${nome}</strong><small>${salvo.nome === id ? "✓ Aplicado" : p.nome === id ? "Em prévia" : "Visualizar"}</small></button>`,
-   )
+ <div class="destaqueTema">${p.nome === "original" ? panorama() : elementosOrdem[p.nome] ? arteOrdem : ""}<small>${previaTema ? "Em prévia" : "Tema atual"}</small><strong>${ambientes[p.nome]}</strong></div>
+ <div class="row filtrosTema" role="group" aria-label="Coleções">${colecoesTema.map((n, i) => `<button type="button" data-colecao="${i}" aria-pressed="${i === filtroTema}">${n}</button>`).join("")}</div>
+ <div class="galeriaTemas">${Object.keys(ambientes)
+   .map((id) => cartaoTema(id, p, salvo))
    .join("")}</div>
  <div class="row"><label>Imersão <select data-opcao="nivel">${["Essencial", "Equilibrado", "Imersivo"].map((n) => `<option ${p.nivel === n ? "selected" : ""}>${n}</option>`).join("")}</select></label>
  <label>Intensidade <input type="range" data-opcao="intensidade" value="${p.intensidade}"></label>
@@ -93,11 +117,22 @@ function atualizarTema(redesenhar = true) {
     faixa.remove();
     return;
   }
+  if (painel && !redesenhar)
+    painel.querySelector(".destaqueTema small").textContent = "Em prévia";
   faixa.id = "previaTema";
   faixa.innerHTML = `<strong>Prévia · ${ambientes[previaTema.nome]}</strong><button data-tema-acao="cancelar">Cancelar</button><button class="on" data-tema-acao="aplicar">Aplicar tema</button>`;
   document.body.append(faixa);
 }
 document.addEventListener("click", (e) => {
+  const filtro = e.target.closest("#aparencia [data-colecao]");
+  if (filtro) {
+    filtroTema = Number(filtro.dataset.colecao);
+    for (const btn of document.querySelectorAll("#aparencia [data-colecao]"))
+      btn.setAttribute("aria-pressed", String(btn === filtro));
+    for (const btn of document.querySelectorAll("#aparencia [data-grupo]"))
+      btn.hidden = filtroTema !== 0 && Number(btn.dataset.grupo) !== filtroTema;
+    return;
+  }
   const b = e.target.closest("[data-escolha],[data-tema-acao]");
   if (!b) return;
   const { escolha, temaAcao } = b.dataset;
@@ -159,16 +194,30 @@ function efeitoRolagem() {
       (centro.y + centro.height / 2) +
       "px";
     log.parentElement.append(part);
+    part.className = "fragmentoDado";
+    if (p.nome === "conhecimento" || p.nome === "energia") {
+      part.textContent = p.nome === "energia" ? String(i % 10) : "◇△☉✧"[i % 4];
+      part.style.background = "transparent";
+      part.style.color = "var(--ouro)";
+    }
     part.animate(
       [
-        { opacity: p.intensidade / 100 },
+        {
+          opacity: p.intensidade / 100,
+          transform:
+            p.nome === "morte"
+              ? `rotate(${30 * i}deg) translate(70px,0)`
+              : "none",
+        },
         {
           transform:
-            "translate(" +
-            Math.cos(a) * 120 +
-            "px," +
-            Math.sin(a) * 90 +
-            "px) rotate(145deg)",
+            p.nome === "morte"
+              ? `rotate(${30 * i + 270}deg) translate(0,0) scale(0)`
+              : "translate(" +
+                Math.cos(a) * 120 +
+                "px," +
+                Math.sin(a) * 90 +
+                "px) rotate(145deg)",
           opacity: 0,
         },
       ],

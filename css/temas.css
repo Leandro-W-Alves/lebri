@@ -498,3 +498,460 @@ body:has(#previaTema) main {
     transform: translateY(8px) scale(0.98);
   }
 }
+:root[data-ambiente="sangue"] {
+  --bg: #0d0203;
+  --card: #290508;
+  --line: #852330;
+  --ouro: #ff6152;
+  --ac: #a51222 !important;
+  --ink: #ebd5b8;
+  --raio: 2px;
+  --arte: url("../assets/temas/sangue.jpg");
+  --selo: url("../assets/temas/simbolos.svg#sangue");
+  --detalhe: var(--selo);
+}
+:root[data-ambiente="conhecimento"] {
+  --bg: #080704;
+  --card: #171309;
+  --line: #655022;
+  --ouro: #f5ce68;
+  --ac: #88591b !important;
+  --ink: #fff1c9;
+  --raio: 4px 20px;
+  --arte: url("../assets/temas/conhecimento.jpg");
+  --selo: url("../assets/temas/simbolos.svg#conhecimento");
+  --detalhe: var(--selo);
+}
+:root[data-ambiente="energia"] {
+  --bg: #080413;
+  --card: #180b31;
+  --line: #672bb6;
+  --ouro: #60ecff;
+  --ac: #7423bc !important;
+  --ink: #f5e7ff;
+  --raio: 14px 2px;
+  --arte: url("../assets/temas/energia.jpg");
+  --selo: url("../assets/temas/simbolos.svg#energia");
+  --detalhe: var(--selo);
+}
+:root[data-ambiente="morte"] {
+  --bg: #030404;
+  --card: #0c1010;
+  --line: #384942;
+  --ouro: #acc7ba;
+  --ac: #446259 !important;
+  --ink: #daddd0;
+  --raio: 26px;
+  --arte: url("../assets/temas/morte.jpg");
+  --selo: url("../assets/temas/simbolos.svg#morte");
+  --detalhe: var(--selo);
+}
+:root[data-ambiente="medo"] {
+  --bg: #080809;
+  --card: #161619;
+  --line: #484652;
+  --ouro: #e3dbf5;
+  --ac: #665580 !important;
+  --ink: #f2f1ed;
+  --raio: 7px;
+  --arte: url("../assets/temas/medo.jpg");
+  --selo: url("../assets/temas/simbolos.svg#medo");
+  --detalhe: var(--selo);
+}
+.destaqueTema {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  align-content: center;
+  min-height: 146px;
+  margin: 16px 0;
+  padding: 24px;
+  border-radius: 12px;
+  background:
+    linear-gradient(90deg, #04040aed, transparent),
+    var(--arte, none) 70% center/cover,
+    #101934;
+  color: #fff;
+}
+.destaqueTema .paisagem {
+  height: 100%;
+  width: 100%;
+  inset: 0;
+  mask-image: none;
+}
+.destaqueTema small,
+.capaTema + small {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+.destaqueTema strong {
+  font:
+    700 clamp(23px, 3vw, 36px) Georgia,
+    serif;
+  text-shadow: 0 2px 8px black;
+}
+#aparencia .filtrosTema {
+  gap: 6px;
+}
+.filtrosTema button[aria-pressed="true"] {
+  color: var(--bg);
+  background: var(--ouro);
+}
+.galeriaTemas {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.galeriaTemas button:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+.galeriaTemas button[hidden] {
+  display: none;
+}
+.galeriaTemas strong {
+  margin-bottom: 10px;
+}
+.galeriaTemas button small:last-child {
+  margin-top: auto;
+}
+.galeriaTemas button[aria-pressed="true"] small:last-child {
+  color: var(--ouro);
+}
+.galeriaTemas [data-escolha="medo"] {
+  grid-column: span 2;
+}
+.galeriaTemas [data-escolha="original"] {
+  grid-column: span 2;
+}
+.galeriaTemas .seloTema {
+  mix-blend-mode: normal;
+  background: #050508b0;
+  border-radius: 50%;
+  padding: 4px;
+}
+@media (max-width: 1000px) {
+  .galeriaTemas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 530px) {
+  .capaTema {
+    height: 96px;
+  }
+  .filtrosTema button {
+    font-size: 12px;
+    padding: 7px;
+  }
+  .destaqueTema {
+    padding: 16px;
+  }
+  .galeriaTemas {
+    gap: 8px;
+  }
+  .galeriaTemas .capaTema + small {
+    letter-spacing: 0.02em;
+    font-size: 10px;
+  }
+}
+[data-ambiente] #guia .gpassos .feito {
+  border-color: var(--ouro);
+}
+[data-ambiente] #guia .gnota {
+  border-left-color: var(--ouro);
+}
+[data-ambiente="sangue"] {
+  --detalhe: repeating-linear-gradient(
+    122deg,
+    transparent 0 14px,
+    #f62927 15px,
+    transparent 18px 21px
+  );
+}
+[data-ambiente="sangue"] .portal .porta,
+[data-ambiente="sangue"] #nav button.on {
+  background-size:
+    cover,
+    68px 100%;
+}
+[data-ambiente="sangue"] .bar i {
+  background-image: linear-gradient(
+    165deg,
+    #ff9b7070,
+    transparent 60%,
+    #410000aa
+  ) !important;
+}
+[data-ambiente="sangue"] .lig path {
+  stroke-dasharray: 28 4 6 2;
+  stroke-width: 4;
+}
+[data-ambiente="conhecimento"] .lig path {
+  stroke-dasharray: 2 3 16 3;
+}
+[data-ambiente="conhecimento"] .portal .porta,
+[data-ambiente="conhecimento"] dialog {
+  border: 3px double var(--line);
+}
+[data-ambiente="conhecimento"] .bar i {
+  background-image: repeating-linear-gradient(
+    90deg,
+    #ffcc6655 0 14px,
+    #241700aa 14px 16px
+  ) !important;
+}
+[data-ambiente="energia"] .portal .hero h1 {
+  text-shadow:
+    2px 1px #e843cf,
+    -2px -1px #009eae;
+}
+[data-ambiente="energia"] .lig path {
+  stroke: #ff71ec;
+  filter: drop-shadow(0 0 4px #963aff);
+}
+[data-ambiente="energia"] .bar i {
+  background-image: linear-gradient(
+    105deg,
+    #853cff88,
+    #ff42cfaa,
+    #43e7ffaa,
+    #853cff88
+  ) !important;
+  background-size: 200% 100% !important;
+}
+[data-ambiente="energia"] button:hover {
+  box-shadow:
+    2px 2px #ff42cf,
+    -2px -2px #43e7ff;
+}
+[data-ambiente="morte"] .bar i {
+  background-image: linear-gradient(#aec7bc88, #030404bb) !important;
+}
+[data-ambiente="morte"] .lig path {
+  stroke-dasharray: 1 4;
+  stroke-linecap: round;
+}
+[data-ambiente="medo"] .portal .porta {
+  border-style: dashed;
+}
+[data-ambiente="medo"] .lig path {
+  stroke-width: 1;
+  filter: drop-shadow(1px 2px 2px #ccc);
+}
+[data-ambiente="medo"] .bar i {
+  background-image: radial-gradient(ellipse, #fff9, transparent) !important;
+}
+[data-ambiente="sangue"] #poeira i,
+[data-ambiente="sangue"] .fragmentoDado {
+  background: #ff4323;
+  box-shadow: 0 0 8px #ff7227;
+  height: 9px;
+  width: 2px;
+}
+[data-ambiente="conhecimento"] #poeira i {
+  background: transparent;
+  width: 12px;
+  height: 12px;
+  box-shadow: none;
+  color: var(--ouro);
+}
+[data-ambiente="conhecimento"] #poeira i:before {
+  content: "✧";
+}
+[data-ambiente="conhecimento"] #poeira i:nth-child(even):before {
+  content: "☉";
+}
+[data-ambiente="energia"] #poeira i {
+  height: 28px;
+  width: 9px;
+  clip-path: polygon(80% 0, 45% 45%, 100% 36%, 0 100%, 35% 55%, 0 65%);
+}
+[data-ambiente="energia"] #poeira i:nth-child(odd) {
+  background: #ff42cf;
+}
+[data-ambiente="morte"] #poeira i {
+  animation-direction: reverse;
+  border-radius: 0;
+  background: #b9ccbb;
+  box-shadow: none;
+}
+[data-ambiente="medo"] #poeira i {
+  width: 160px;
+  height: 80px;
+  background: radial-gradient(ellipse, #ded6ff44, transparent 68%);
+  box-shadow: none;
+}
+@keyframes girarSelo {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes corrente {
+  to {
+    background-position: 200% 0;
+  }
+}
+@keyframes chama {
+  50% {
+    transform: skewX(-8deg) translateY(-3px);
+    filter: brightness(1.6);
+  }
+}
+@keyframes manifestacao {
+  0%,
+  16%,
+  24%,
+  41%,
+  49%,
+  66%,
+  74%,
+  91%,
+  100% {
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.32;
+    color: #eb2619;
+  }
+  45% {
+    opacity: 0.3;
+    color: #f5ce68;
+  }
+  70% {
+    opacity: 0.32;
+    color: #b65aff;
+  }
+  95% {
+    opacity: 0.35;
+    color: #9bbbaa;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-nivel="Imersivo"]:is(
+      [data-ambiente="morte"],
+      [data-ambiente="conhecimento"]
+    )
+    .espacoNav {
+    animation: girarSelo 75s linear infinite;
+    border: 0;
+  }
+  [data-nivel="Imersivo"][data-ambiente="energia"] .bar i {
+    animation: corrente 5s linear infinite;
+  }
+  [data-nivel="Imersivo"][data-ambiente="noite"] .espacoNav {
+    animation: chama 5s ease-in-out infinite;
+  }
+  [data-nivel="Imersivo"][data-ambiente="medo"] #poeira:before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    box-shadow: inset 0 0 120px currentColor;
+    animation: manifestacao 80s linear infinite;
+  }
+  [data-nivel="Imersivo"][data-ambiente="desejo"] #poeira i {
+    animation-direction: reverse;
+  }
+  [data-nivel="Imersivo"][data-ambiente="realidade"] .lig path {
+    stroke-dasharray: 10 3;
+  }
+}
+:is(
+    [data-ambiente="energia"],
+    [data-ambiente="medo"],
+    [data-ambiente="conhecimento"],
+    [data-ambiente="morte"]
+  )
+  .portal
+  .porta {
+  background-image:
+    linear-gradient(
+      90deg,
+      var(--card) 30%,
+      color-mix(in srgb, var(--card) 78%, transparent)
+    ),
+    var(--detalhe);
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-nivel="Imersivo"][data-ambiente="medo"] #poeira:after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: no-repeat 95% 26% / min(18vw, 155px) auto;
+    animation: ecoMedo 80s linear infinite;
+  }
+}
+@keyframes ecoMedo {
+  0%,
+  16%,
+  24%,
+  41%,
+  49%,
+  66%,
+  74%,
+  91%,
+  100% {
+    opacity: 0;
+  }
+  16%,
+  20%,
+  24% {
+    background-image: url("../assets/temas/simbolos.svg#sangue");
+  }
+  41%,
+  45%,
+  49% {
+    background-image: url("../assets/temas/simbolos.svg#conhecimento");
+  }
+  66%,
+  70%,
+  74% {
+    background-image: url("../assets/temas/simbolos.svg#energia");
+  }
+  91%,
+  95%,
+  100% {
+    background-image: url("../assets/temas/simbolos.svg#morte");
+  }
+  20%,
+  45%,
+  70%,
+  95% {
+    opacity: 0.25;
+  }
+}
+
+/* Enquadramento das ilustrações e selo de Ordem. */
+[data-ambiente=sangue]{--foco:50% 43%;--largura-arte:78%}
+[data-ambiente=conhecimento]{--foco:50% 49%;--largura-arte:72%}
+[data-ambiente=energia]{--foco:50% 6%;--largura-arte:53%}
+[data-ambiente=morte]{--foco:50% 45%;--largura-arte:54%}
+[data-ambiente=medo]{--foco:50% 50%;--largura-arte:48%}
+:root:is([data-ambiente=sangue],[data-ambiente=conhecimento],[data-ambiente=energia],[data-ambiente=morte],[data-ambiente=medo]) :is(.portal .hero,.destaqueTema){
+ background:var(--bg);
+ isolation:isolate;
+}
+:root[data-ambiente] :is(.hero,.destaqueTema) .arteOrdem{
+ position:absolute;inset:0 0 0 auto;width:var(--largura-arte);z-index:-1;
+ background:var(--cenario) var(--foco)/cover no-repeat;
+ mask-image:linear-gradient(90deg,transparent,#000 43%);
+ pointer-events:none
+}
+:root[data-ambiente] .destaqueTema .arteOrdem{background-image:var(--arte)}
+.arteOrdem:after{
+ content:"";position:absolute;right:3%;bottom:6%;width:clamp(66px,10vw,138px);aspect-ratio:1;
+ background:var(--selo) center/contain no-repeat;filter:drop-shadow(0 2px 6px #000b)
+}
+.destaqueTema .arteOrdem:after{width:78px}
+[data-grupo="3"] .capaTema img:first-child{object-position:center}
+[data-escolha=energia] .capaTema img:first-child{object-position:center 7%}
+[data-escolha=morte] .capaTema img:first-child{object-position:center 45%}
+[data-grupo="3"] .capaTema .seloTema{padding:0;width:52px;height:52px;background:transparent;filter:drop-shadow(1px 2px 3px #000)}
+@media(max-width:700px){
+ :root[data-ambiente] .portal .hero .arteOrdem{width:100%;mask-image:linear-gradient(#000 17%,transparent 86%)}
+ .hero .arteOrdem:after{top:10px;right:10px;bottom:auto;width:65px}
+ :root[data-ambiente] .destaqueTema .arteOrdem{width:85%}
+ .destaqueTema .arteOrdem:after{width:50px;bottom:0}
+}
+.hero .arteOrdem{display:none}
+:root:is([data-ambiente=sangue],[data-ambiente=conhecimento],[data-ambiente=energia],[data-ambiente=morte],[data-ambiente=medo]) .hero .arteOrdem{display:block}
