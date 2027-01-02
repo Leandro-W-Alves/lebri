@@ -9,7 +9,7 @@ const camposArcanos = (op) => ({
   duracao: "Duração",
   alvo: "Alvo, área ou efeito",
   resistencia: "Resistência",
-  ...(!op && { componentes: "Componentes" }),
+  ...(!op && { componentes: "Componentes", classes: "Classes" }),
   dano: "Dano ou cura",
   descricao: "Descrição",
   ...(op
@@ -17,7 +17,10 @@ const camposArcanos = (op) => ({
         discente: "Discente · PE, requisitos e efeito",
         verdadeiro: "Verdadeiro · PE, requisitos e efeito",
       }
-    : { superior: "Em círculos superiores" }),
+    : {
+        superior: "Aprimoramento do truque ou do círculo",
+        estatisticas: "Bloco de estatísticas",
+      }),
 });
 function limparGrimorio(d, estrutura) {
   const dados = ["op", "dnd"].includes(d.sistemaArcano)
@@ -28,19 +31,12 @@ function limparGrimorio(d, estrutura) {
     const campos = Object.keys(camposArcanos(k === "rituais"));
     dados[k] = d[k]
       .slice(0, 600)
-      .map((x) =>
-        Object.fromEntries(
-          campos.map((c) => [
-            c,
-            txt(
-              x?.[c],
-              ["descricao", "discente", "verdadeiro", "superior"].includes(c)
-                ? 10000
-                : 200,
-            ),
-          ]),
+      .map((x) => ({
+        ...(x?.revisado === true && { revisado: true }),
+        ...Object.fromEntries(
+          campos.map((c) => [c, txt(x?.[c], textoArcano(c) ? 10000 : 200)]),
         ),
-      )
+      }))
       .filter((x) => x.nome);
   }
   return dados;
@@ -49,11 +45,27 @@ const selecaoArcana = new WeakMap();
 function tituloCirculo(x) {
   return String(x.circulo) === "0" ? "Truque" : esc(x.circulo) + "º círculo";
 }
+const fonteArcana = (op) =>
+  op ? "Ordem Paranormal RPG v1.3" : "D&D · Livro do Jogador 2024";
+// Fichas anteriores ao catálogo detalhado podem ter anotações próprias.
+function entradaArcana(x, op) {
+  if (!x || x.revisado || x.livro !== fonteArcana(op)) return x;
+  const original = catalogoArcano[op ? "op" : "dd"].find(
+    (v) => v.nome === x.nome && String(v.pagina) === String(x.pagina),
+  );
+  if (!original) return x;
+  const item = { ...x };
+  for (const [campo, valor] of Object.entries(original)) {
+    if ((textoArcano(campo) || campo === "classes") && !item[campo])
+      item[campo] = valor;
+  }
+  return item;
+}
 function grimorio(k) {
   const op = k === "rituais",
     lista = S[k] || [],
     i = selecaoArcana.get(S) ?? 0,
-    x = lista[i] || lista[0];
+    x = entradaArcana(lista[i] || lista[0], op);
   const botao = (a, t, cls = "") =>
     `<button type="button" data-arcano="${a}" class="${cls}">${t}</button>`;
   const cab = `<div class="row"><h2 class="grow">${op ? "Rituais" : "Magias"} · ${lista.length}</h2>${botao("biblioteca", "＋ Biblioteca", "on")}${botao("novo", op ? "Criar ritual" : "Criar magia")}</div>`;
@@ -87,7 +99,13 @@ function grimorio(k) {
   );
 }
 function textoArcano(c) {
-  return ["descricao", "discente", "verdadeiro", "superior"].includes(c);
+  return [
+    "descricao",
+    "discente",
+    "verdadeiro",
+    "superior",
+    "estatisticas",
+  ].includes(c);
 }
 document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-arcano]");
@@ -161,15 +179,14 @@ document.addEventListener("click", (e) => {
       obj.nome = obj.nome.trim();
       if (!obj.nome) return ev.target.elements.nome.focus();
       const j = a === "editar" ? i : lista.length;
-      lista[j] = obj;
+      lista[j] = { ...obj, revisado: true };
       d.close();
       atualizar(j);
     };
   }
-  if (a !== "biblioteca") return editar(a === "editar" ? lista[i] : {});
-  const livros = op
-    ? "Ordem Paranormal RPG v1.3"
-    : "D&D · Livro do Jogador 2024";
+  if (a !== "biblioteca")
+    return editar(a === "editar" ? entradaArcana(lista[i], op) : {});
+  const livros = fonteArcana(op);
   const dados = catalogoArcano[op ? "op" : "dd"];
   const tipos = [...new Set(dados.flatMap((x) => x.tipo.split(" / ")))].sort();
   abrir(

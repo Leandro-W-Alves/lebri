@@ -16,6 +16,40 @@ const { chromium } = require("playwright-core"),
     await p.goto(
       require("url").pathToFileURL(require("path").resolve("index.html")).href,
     );
+    assert.deepEqual(
+      await p.evaluate(() => {
+        const { op, dd } = catalogoArcano;
+        const anterior = {
+          nome: "Cicatrização",
+          pagina: "126",
+          livro: fonteArcana(true),
+          descricao: "Nota pessoal",
+        };
+        const item = entradaArcana(anterior, true);
+        const copia = limparGrimorio({ rituais: op, magias: dd }, false);
+        return [
+          op.length,
+          dd.length,
+          op.every(
+            (x, i) => x.descricao && copia.rituais[i].descricao === x.descricao,
+          ),
+          dd.every(
+            (x, i) =>
+              x.classes &&
+              x.descricao &&
+              copia.magias[i].descricao === x.descricao,
+          ),
+          op.filter((x) => x.discente).length,
+          op.filter((x) => x.verdadeiro).length,
+          dd.filter((x) => x.superior).length,
+          dd.filter((x) => x.estatisticas).length,
+          item.descricao,
+          item.discente.includes("5d8+5"),
+          item.verdadeiro.includes("7d8+7"),
+        ];
+      }),
+      [82, 391, true, true, 57, 68, 154, 12, "Nota pessoal", true, true],
+    );
     for (const [m, k, n] of [
       ["op", "rituais", "Alterar Destino"],
       ["dnd", "magias", "Bola de Fogo"],
@@ -37,6 +71,14 @@ const { chromium } = require("playwright-core"),
       await acao("biblioteca");
       await p.fill(".painelArcano input", n);
       await p.locator("[data-item]").first().click();
+      assert.ok((await p.inputValue("[name=descricao]")).length > 40);
+      assert.ok(
+        (
+          await p.inputValue(
+            m === "op" ? "[name=verdadeiro]" : "[name=superior]",
+          )
+        ).length > 10,
+      );
       await p.click(".camposArcanos button");
       assert.equal(
         await p.evaluate((k) => dadosLink(S, false)[k][0].nome, k),
