@@ -216,6 +216,8 @@ function receberFicha(c, k, x, nova) {
 function visao(c, pid) {
   const p = {
     nome: c.nome,
+    sistema: c.sistema || "",
+    introducao: c.introducao || "",
     foto: c.foto || "",
     mundo: c.mundo,
     agenda: c.agenda,
@@ -445,6 +447,8 @@ function receberEstado(c, partes, d) {
   const ids = [...new Set(lista(partes.get("ids")).map((id) => txt(id, 30)))];
   Object.assign(c, {
     nome: txt(partes.get("nome")),
+    sistema: txt(partes.get("sistema"),100),
+    introducao: txt(partes.get("introducao"),2000),
     foto: img(partes.get("foto")),
     mundo: txt(partes.get("mundo"), 5000),
     agenda: lista(partes.get("agenda")).map((a) => ({

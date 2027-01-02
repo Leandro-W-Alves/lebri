@@ -5,7 +5,7 @@ const http = require("node:http");
 const server = http.createServer((req, res) => {
   const path = req.url === "/" ? "index.html" : req.url.slice(1);
   if (
-    !/^(index\.html|sw\.js|app\.webmanifest|forja\.svg|(js|css)\/[\w.-]+)$/.test(
+    !/^(index\.html|sw\.js|app\.webmanifest|forja\.svg|assets\/temas\/\w+\.(png|jpg|svg)|(js|css)\/[\w.-]+)$/.test(
       path,
     ) ||
     !fs.existsSync(path)
@@ -16,7 +16,7 @@ const server = http.createServer((req, res) => {
   res.setHeader(
     "Content-Type",
     {
-      js: "text/javascript",
+      jpg: "image/jpeg", png: "image/png", js: "text/javascript",
       css: "text/css",
       html: "text/html",
       webmanifest: "application/manifest+json",

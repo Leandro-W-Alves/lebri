@@ -13,14 +13,14 @@ const pendentes=()=>Object.values(meta.itens).filter(x=>x.sujo).length;
 
 function textoCampanha(c){
 // o jogador recebe o resto do mestre ao conectar
-if(c.papel!=="mestre")return JSON.stringify({id:c.id,codigo:c.codigo,nome:c.nome,foto:c.foto,papel:c.papel,meus:c.meus||[],pid:c.pid||"",privada:!!c.privada,mpub:c.mpub||"",fora:c.fora||""});
+if(c.papel!=="mestre")return JSON.stringify({id:c.id,codigo:c.codigo,nome:c.nome,sistema:c.sistema,introducao:c.introducao,mestre:{nome:c.mestre?.nome},foto:c.foto,papel:c.papel,meus:c.meus||[],pid:c.pid||"",privada:!!c.privada,mpub:c.mpub||"",fora:c.fora||""});
 // as fichas completas dos jogadores ficam só no navegador do mestre
 c={...c,fichas:c.fichas.map(({f,...r})=>r)};
 const t=JSON.stringify(c);if(t.length<700000)return t;
 return JSON.stringify({...c,fichas:c.fichas.map(f=>({...f,foto:""})),jogadores:c.jogadores.map(j=>({...j,foto:""}))});
 }
 function locais(){
-const r={perfil_eu:JSON.stringify(DB.eu),preferencias_eu:JSON.stringify({favoritos:DB.favoritos||[],recentes:DB.recentes||[],dadosFav:DB.dadosFav||[],aparencia:DB.aparencia,modoPdf:DB.modoPdf||"pagina"})};
+const r={perfil_eu:JSON.stringify(DB.eu),preferencias_eu:JSON.stringify({colecoes:DB.colecoes,favoritos:DB.favoritos||[],recentes:DB.recentes||[],dadosFav:DB.dadosFav||[],aparencia:DB.aparencia,modoPdf:DB.modoPdf||"pagina"})};
 for(const k of ["versoes","lixeira"])for(const x of DB[k]||[])r[k+"_"+x.em+"-"+x.f.id]=JSON.stringify(x);
 for(const [tipo,col] of Object.entries(COLS))for(const o of DB[col])r[tipo+"_"+o.id]=tipo==="campanha"?textoCampanha(o):JSON.stringify(o);
 return r;
@@ -69,7 +69,7 @@ function trocar(o,novo){for(const k in o)delete o[k];Object.assign(o,novo)}
 function aplicar(k,d){
 const tipo=k.slice(0,k.indexOf("_")),id=k.slice(k.indexOf("_")+1);
 if(tipo==="preferencias"){
-if(!d.apagado){const p=JSON.parse(d.json);DB.favoritos=lista(p.favoritos).map(String);DB.recentes=lista(p.recentes).map(String);DB.dadosFav=lista(p.dadosFav).map(x=>({exp:txt(x.exp,40),tipo:txt(x.tipo),dt:txt(x.dt)}));if(p.aparencia){DB.aparencia=preferenciasTema(p.aparencia);pintarTema()}DB.modoPdf=p.modoPdf==="rolagem"?"rolagem":"pagina"}
+if(!d.apagado){const p=JSON.parse(d.json);DB.colecoes=p.colecoes||{};DB.favoritos=lista(p.favoritos).map(String);DB.recentes=lista(p.recentes).map(String);DB.dadosFav=lista(p.dadosFav).map(x=>({exp:txt(x.exp,40),tipo:txt(x.tipo),dt:txt(x.dt)}));if(p.aparencia){DB.aparencia=preferenciasTema(p.aparencia);pintarTema()}DB.modoPdf=p.modoPdf==="rolagem"?"rolagem":"pagina"}
 return true
 }
 if(["lixeira","versoes"].includes(tipo)){

@@ -67,6 +67,7 @@ function instalarPeer() {
     }
     await m.click('[data-a="c-criar"]');
     await m.fill("#mn", "Sala");
+    await m.fill("#introCamp","Um novo começo");
     await m.click('[data-a="c-nova"]');
     const codigo = await m.evaluate("camp().codigo");
     await m.evaluate(
@@ -77,6 +78,7 @@ function instalarPeer() {
     await j.fill("#mj", "Luna");
     await j.click('[data-a="c-ok"]');
     await j.waitForFunction(() => camp()?.nome==="Sala");
+    await j.waitForFunction(()=>camp().introducao==="Um novo começo" && camp().sistema===MODELOS.op.nome);
     assert(
       !/Segredo|Oculto|Reservado/.test(
         await j.evaluate("JSON.stringify(camp())"),
