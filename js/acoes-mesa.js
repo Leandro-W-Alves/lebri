@@ -7,56 +7,8 @@ function acaoMesa(b) {
     a = b.dataset.a.slice(5),
     i = b.dataset.i;
   if (!c || pagina !== "campanha") return;
-  if (a === "tela")
-    return document.fullscreenElement
-      ? document.exitFullscreen()
-      : document.querySelector(".rolamapa")?.requestFullscreen();
-  if (a === "zoom") {
-    zoomMesa = Math.max(1, Math.min(3, zoomMesa + Number(i)));
-    return campanhas();
-  }
   if (c.papel !== "mestre") return;
-  if (["cena", "apagarCena", "gravarCena", "som", "loop", "parar"].includes(a))
-    return acaoCena(a, c, i);
-  if (a === "limparArea") {
-    c.area = [];
-    return mudou(c);
-  }
-  if (a === "modo") {
-    ferramentaMesa = i;
-    return campanhas();
-  }
-  if (a === "casa" || a === "cobrir" || a === "revelar") {
-    const d = lerMesa(c);
-    if (a !== "casa") c.nevoa = Array(96).fill(a === "cobrir");
-    else if (ferramentaMesa === "névoa") {
-      c.nevoa = d.nevoa;
-      c.nevoa[i] = !c.nevoa[i];
-    } else {
-      const token = d.combate[tokenMesa];
-      if (!token) return say("Escolha um participante do combate.");
-      if (ferramentaMesa === "medir")
-        return say(
-          "Distância de " +
-            token.n +
-            ": " +
-            Math.hypot(
-              (token.pos % 12) - (i % 12),
-              Math.floor(token.pos / 12) - Math.floor(i / 12),
-            ).toFixed(1) +
-            " casas",
-        );
-      if (ferramentaMesa === "mover") c.combate[tokenMesa].pos = +i;
-      else {
-        const raio = ["círculo", "quadrado"].includes(ferramentaMesa)
-          ? limitarMesa(prompt("Raio em casas", "2"), 12)
-          : 1;
-        if (!raio) return;
-        c.area = areaMesa(ferramentaMesa, token.pos, +i, raio);
-      }
-    }
-    return mudou(c);
-  }
+  if (["som", "loop", "parar"].includes(a)) return acaoSom(a, i);
   if (["nota", "publicar", "feito", "excluir"].includes(a)) {
     const q = (c.quadro ??= []);
     if (a === "nota") {
@@ -88,9 +40,6 @@ function acaoMesa(b) {
       if (!n) return say("Informe um nome ou escolha uma ficha.");
       const vida = f?.bars?.find((b) => /vida|^pv$/i.test(b.n)) || f?.bars?.[0];
       const max = limitarMesa(campoMesa("vidaMesa") || vida?.m) || 10;
-      const pos = Array.from({ length: 96 }, (_, k) => k).find(
-        (k) => !grupo.some((t) => t.pos === k),
-      );
       const atual = grupo[d.turno];
       quem = {
         n,
@@ -99,7 +48,6 @@ function acaoMesa(b) {
         pv: campoMesa("vidaMesa")
           ? max
           : Math.min(max, limitarMesa(vida?.v ?? max)),
-        pos,
         efeitos: [],
         // escolhido na lista: ficha do grupo ou não. Digitado: confere pelo nome
         grupo: f ? c.fichas.includes(f) && fichaDoGrupo(f) : nomeDoGrupo(c, n),
@@ -110,6 +58,9 @@ function acaoMesa(b) {
       log = n + " entrou";
       break;
     }
+    case "visivel":
+      x.oculto = !x.oculto;
+      break;
     case "grupo":
       x.grupo = !x.grupo;
       break;
@@ -178,7 +129,7 @@ function acaoMesa(b) {
   if (log) {
     const r = "R" + d.rodada + " · ";
     d.registro.unshift(r + log);
-    if (!sobNevoa(c, quem))
+    if (!quem.oculto)
       d.publico.unshift(
         r +
           (["dano", "cura"].includes(a) && !quem.grupo
@@ -189,28 +140,8 @@ function acaoMesa(b) {
   for (const l of [d.registro, d.publico]) l.length = Math.min(20, l.length);
   c.anterior = antes;
   Object.assign(c, d);
-  tokenMesa = Math.min(tokenMesa, Math.max(0, d.combate.length - 1));
   mudou(c);
 }
-document.addEventListener("change", async (e) => {
-  if (e.target.id === "somMesa") return somLocal(e.target.files[0]);
-  if (e.target.id === "tokenMesa") tokenMesa = +e.target.value;
-  const c = camp();
-  if (
-    e.target.id !== "mapaMesa" ||
-    c?.papel !== "mestre" ||
-    !e.target.files.length
-  )
-    return;
-  try {
-    const arq = e.target.files[0];
-    let src = await foto(arq, 1200);
-    if (!img(src)) src = await foto(arq, 650);
-    if (!img(src)) return say("Mapa muito grande. Use uma imagem menor.");
-    if (c !== camp()) return;
-    c.mapa = src;
-    mudou(c);
-  } catch {
-    say("Não foi possível abrir o mapa.");
-  }
+document.addEventListener("change", (e) => {
+  if (e.target.id === "somMesa") somLocal(e.target.files[0]);
 });

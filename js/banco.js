@@ -78,7 +78,6 @@ async function carregarColecao() {
     throw Error("Banco local incompleto");
   DB = dados;
   S = structuredClone(base);
-  vistos = locais();
 }
 addEventListener("beforeunload", (e) => {
   if (gravacoesBanco || !document.getElementById("erroLocal").hidden) {

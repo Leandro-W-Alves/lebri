@@ -235,7 +235,7 @@ function acaoTempoReal(b) {
     mostrar();
     return scrollTo(0, 0);
   }
-  if (a === "tr-retrato" && f) return abrirProjecao("retrato", i);
+  if (a === "tr-retrato" && f) return abrirProjecao(i);
   if (a === "tr-barra") {
     const alvo = c.fichas.find((f) => f.id === painel?.f);
     if (!alvo || ![-5, -1, 1, 5].includes(+n)) return;

@@ -104,14 +104,10 @@ const { chromium } = require("playwright-core"),
     await click("mesa-vez");
     await click("mesa-vez");
     assert.equal(await get("camp().combate[0].efeitos[0].t"), 1);
-    await aba("mesa");
-    await p.locator('[data-a="mesa-casa"][data-i="25"]').click();
-    assert.equal(await get("camp().combate[0].pos"), 25);
-    await p.click('[data-i="círculo"]');
-    await p.click('[data-a="mesa-casa"][data-i="25"]');
-    assert.equal(await get("camp().area[25]"), true);
-    await click("mesa-cobrir");
-    assert(await get("camp().nevoa.every(Boolean)"));
+    await click("mesa-visivel");
+    assert.equal(await get("mesaPublica(camp()).combate.length"),1);
+    await click("mesa-visivel");
+    assert.equal(await get("mesaPublica(camp()).combate.length"),2);
     await aba("quadro");
     await p.fill("#tituloQ", "segredo");
     await click("mesa-nota");
@@ -128,8 +124,27 @@ const { chromium } = require("playwright-core"),
       await get('lerMesa(visao(camp(),"j")).quadro[0].n'),
       "segredo",
     );
+    await get('Object.assign(camp(),{mapa:"imagem antiga",cenas:[{mapa:"outra"}],nevoa:[true],area:[false]});gravarColecao()');
     await p.reload();
     assert.equal(await get("DB.campanhas[0].rodada"), 2);
+    assert.equal(await get('Object.hasOwn(DB.campanhas[0],"mapa")'),false);
+    assert.equal(await get('Object.hasOwn(JSON.parse(localStorage.getItem(chaveBanco)).campanhas[0],"cenas")'),false);
+    await p.evaluate(async()=>{
+      const c=DB.campanhas[0];
+      c.mapa="imagem antiga";
+      c.cenas=[{mapa:c.mapa}];
+      await registroBanco("salvar",JSON.stringify(DB));
+      localStorage.setItem(chaveBanco,JSON.stringify({armazenamento:"indexedDB"}));
+    });
+    await p.reload();
+    await p.waitForFunction(()=>DB.campanhas.length && !gravacoesBanco);
+    assert(await p.evaluate(async()=>{
+      const c=JSON.parse(await registroBanco("ler")).campanhas[0];
+      if(c.mapa || c.cenas || c.rodada!==2)return false;
+      const k="campanha_"+c.id;
+      receber([[k,{em:1,json:JSON.stringify({...c,mapa:"imagem antiga",cenas:[]})}]]);
+      return meta.itens[k].sujo>1 && !vistos[k].includes("imagem antiga");
+    }));
     assert.deepEqual(erros, []);
     console.log("Fluxos locais OK");
   } finally {

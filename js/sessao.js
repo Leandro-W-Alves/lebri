@@ -1,6 +1,6 @@
 // Apresentação em segunda janela. Recria apenas a visão pública.
 let projetor;
-function abrirProjecao(tipo, ficha = S.id) {
+function abrirProjecao(ficha = S.id) {
   const janelaExterna = window.open(
     "",
     "_blank",
@@ -9,8 +9,7 @@ function abrirProjecao(tipo, ficha = S.id) {
   if (!janelaExterna)
     return say("Permita a abertura da janela de apresentação.");
   projetor = {
-    tipo,
-    id: tipo === "retrato" ? ficha : campId,
+    id: ficha,
     alvo: janelaExterna,
   };
   const doc = janelaExterna.document;
@@ -24,14 +23,14 @@ function abrirProjecao(tipo, ficha = S.id) {
   }
   doc.documentElement.dataset.t = "escuro";
   pintarTema(doc);
-  doc.body.className = "projecao " + tipo;
+  doc.body.className = "projecao retrato";
   atualizarProjecao();
 }
 function atualizarProjecao() {
   if (!projetor || projetor.alvo.closed) return;
-  const { tipo, id, alvo } = projetor;
+  const { id, alvo } = projetor;
   let h = "";
-  if (tipo === "retrato") {
+  {
     const c = redeCampanha(),
       daMesa = c?.fichas.find((f) => f.id === id),
       f =
@@ -53,14 +52,6 @@ function atualizarProjecao() {
             `<label>${esc(b.n)} · ${+b.v}/${+b.m}<progress value="${+b.v}" max="${+b.m || 1}"></progress></label>`,
         )
         .join("")}</div>`;
-    }
-  } else {
-    const c = DB.campanhas.find((c) => c.id === id);
-    if (c) {
-      const d = mesaPublica(c);
-      const tela = document.createElement("div");
-      tela.innerHTML = painelMesa({ ...c, ...d }, false, "mesa");
-      h = `<h1>${esc(c.nome)} · Rodada ${d.rodada} · ${esc(nomeDaVez(d))}</h1>${tela.querySelector(".tabuleiro").outerHTML}<div class="row">${d.combate.map((a) => `<strong>${esc(a.n)}${a.grupo ? ` · ${a.pv}/${a.max} PV` : ""}</strong>`).join("")}</div>`;
     }
   }
   try {
@@ -127,8 +118,7 @@ function testeDados({ exp, tipo, dt }) {
 }
 function acaoSessao(b) {
   const { a, i } = b.dataset;
-  if (a === "ses-projetar") return abrirProjecao("mapa");
-  if (a === "ses-retrato") return abrirProjecao("retrato");
+  if (a === "ses-retrato") return abrirProjecao();
   if (a === "ses-plano") {
     const copia = nova(structuredClone(S));
     copia.nome = (S.nome || "Personagem") + " · Simulação";

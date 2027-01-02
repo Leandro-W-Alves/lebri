@@ -1,3 +1,29 @@
+function linkOwlbear(valor) {
+  if (!valor || typeof valor !== "string" || valor.length > 2048) return "";
+  try {
+    const url = new URL(valor);
+    if (
+      !["https://www.owlbear.rodeo", "https://owlbear.rodeo"].includes(
+        url.origin,
+      ) ||
+      url.protocol !== "https:" ||
+      url.username ||
+      url.password ||
+      url.href.length > 2048
+    )
+      return "";
+    return url.href;
+  } catch {
+    return "";
+  }
+}
+
+function atalhoOwlbear(c, mestre) {
+  const href = linkOwlbear(c.owlbear);
+  if (!href && !mestre) return "";
+  return `<div class="row atalhoOwl">${href ? `<a class="btn on" href="${esc(href)}" target="_blank" rel="noopener noreferrer">Abrir Owlbear ↗</a>` : ""}${mestre ? bt("c-owl", href ? "Editar link do Owlbear" : "＋ Link do Owlbear") : ""}</div>`;
+}
+
 function modeloDaCampanha(c) {
   const padrao = Object.keys(MODELOS).find(
     (k) => MODELOS[k].nome === c.sistema,
@@ -20,6 +46,7 @@ function formularioCampanha(c) {
   modal(`<div id="formCamp"><h2>${c ? "Editar campanha" : "Criar campanha como mestre"}</h2>
  <label>Sistema<select id="sistemaCamp">${sistemas.map((t) => `<option ${t === atual ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>
  <label>Título<input id="mn" maxlength="60" placeholder="Nome da campanha" value="${esc(c?.nome)}" autofocus></label>
+ <label>Link do Owlbear (opcional)<input id="owlbear" type="url" maxlength="2048" placeholder="https://www.owlbear.rodeo/room/…" value="${esc(linkOwlbear(c?.owlbear))}"><small>Visível para os membros da campanha. Deixe em branco para remover.</small></label>
  <label>Introdução (opcional)<textarea id="introCamp" maxlength="2000" rows="4" placeholder="Apresente a aventura aos jogadores…">${esc(c?.introducao)}</textarea></label>
  <label>Capa (opcional)<span class="previewCamp"></span><span class="btn">Enviar capa</span><input hidden type="file" id="mf" accept="image/*"></label>
  <div class="row"><small class="grow">Até 5 MB</small><button type="button" id="tirarCapa">Remover capa</button></div>
@@ -60,13 +87,23 @@ function formularioCampanha(c) {
   };
 }
 function salvarCampanha(c) {
+  if (c && c.papel !== "mestre") return;
   const form = janela.querySelector("#formCamp"),
     nome = form.querySelector("#mn").value.trim();
   if (!nome) {
     form.querySelector("#mn").focus();
     return say("Dê um nome à campanha.");
   }
+  const campo = form.querySelector("#owlbear"),
+    owlbear = linkOwlbear(campo.value.trim());
+  if (campo.value.trim() && !owlbear) {
+    campo.setCustomValidity("Cole um link HTTPS do Owlbear Rodeo.");
+    campo.oninput = () => campo.setCustomValidity("");
+    campo.reportValidity();
+    return;
+  }
   const dados = {
+    owlbear,
     nome,
     sistema: form.querySelector("#sistemaCamp").value,
     introducao: form.querySelector("#introCamp").value.trim(),

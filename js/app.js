@@ -46,7 +46,7 @@ if(a.startsWith("p-"))return perfilClick(b);
 acaoFicha(b);
 });
 
-function iniciarForja(){mostrar();ligarNuvem();abrirLink()}
+function iniciarForja(){if(DB.campanhas.map(removerDadosMapa).some(Boolean))gravarColecao();iniciarEstadoNuvem();mostrar();ligarNuvem();abrirLink()}
 if(bancoGrande)carregarColecao().then(iniciarForja,()=>{
 document.getElementById("app").innerHTML='<h1>Banco local indisponível</h1><p>Não foi possível ler sua coleção. Os dados não foram substituídos. Verifique o armazenamento do navegador e recarregue.</p>'
 });else iniciarForja();

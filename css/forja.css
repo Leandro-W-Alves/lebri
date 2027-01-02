@@ -140,52 +140,6 @@
 .emvez {
   outline: 2px solid #d7af68;
 }
-.rolamapa {
-  overflow: auto;
-  background: #101627;
-  max-height: 75vh;
-}
-.rolamapa:fullscreen {
-  max-height: none;
-}
-.tabuleiro {
-  display: grid;
-  grid-template-columns: repeat(12, 1fr);
-  grid-template-rows: repeat(8, 1fr);
-  background-size: 100% 100%;
-  aspect-ratio: 3/2;
-  min-width: 440px;
-}
-.tabuleiro button {
-  border-radius: 0;
-  border: 1px solid #ffffff33;
-  background: #a8cbff0a;
-  padding: 0;
-  position: relative;
-  min-width: 0;
-}
-.tabuleiro button:hover {
-  background: #c2ffff33;
-}
-.tabuleiro button.coberta {
-  background: #080c14;
-}
-.tabuleiro span {
-  display: grid;
-  place-items: center;
-  position: absolute;
-  inset: 8%;
-  background: #205961;
-  color: #fff;
-  border-radius: 50%;
-  border: 2px solid #90e0ce;
-  font-weight: bold;
-  pointer-events: none;
-}
-.tabuleiro span.ativo {
-  background: #923d2d;
-  border-color: #ffda81;
-}
 .textoQ {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -251,10 +205,7 @@ dialog {
 .projecao {
   padding: 2vw;
 }
-.projecao .tabuleiro {
-  width: 100% !important;
-  pointer-events: none;
-}
+
 .projecao.retrato {
   background: transparent;
 }
@@ -267,10 +218,7 @@ dialog {
   margin: auto;
 }
 
-.tabuleiro button.atingida {
-  background: #ff833986;
-  border: 1px solid #ffbd68;
-}
+
 
 #erroLocal {
   position: fixed;

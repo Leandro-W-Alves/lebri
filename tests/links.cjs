@@ -113,8 +113,9 @@ const server = http.createServer((req, res) => {
       'Object.assign(camp(),{rodada:3,combate:["Elara","Guardião","Kael","Lyra"].map((n,i)=>({n,i:20-i*2,pv:18-i*3,max:20,pos:28+i*13,efeitos:[]}))});campAba="combate";campanhas()',
     );
     await snap("combate");
-    await m.click('[data-i="mesa"]');
-    await snap("mapa");
+    await m.click('[data-a="c-owl"]');
+    await snap("owlbear");
+    await m.keyboard.press("Escape");
     await m.click('#nav [data-v="perfil"]');
     if (process.env.SDK) {
       await m.waitForFunction('conta.estado!=="carregando"');

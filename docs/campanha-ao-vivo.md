@@ -24,10 +24,9 @@
 `mesaPublica` (em `js/mesa.js`) decide o que sai do navegador do mestre:
 
 - PV só de quem tem `grupo: true`: fichas dos jogadores e fichas públicas do mestre. Bestiário e nomes digitados começam ocultos. O mestre troca no botão de cada participante.
-- Inimigo em casa coberta não é enviado. Na vez dele, o grupo lê "Vez do mestre".
-- Personagem do grupo em casa coberta continua na ordem, mas sem a posição.
+- O mestre pode ocultar um participante na aba Combate. O grupo não recebe os dados desse participante e lê "Vez do mestre" no turno dele.
 - O histórico do grupo (`c.publico`) é separado do histórico do mestre (`c.registro`).
-- A imagem do mapa vai completa, mesmo com névoa.
+- O mestre compartilha o link do Owlbear Rodeo com todos os membros. Remover o link do Lebri não revoga convites já copiados.
 
 ## Controle
 

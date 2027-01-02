@@ -27,11 +27,11 @@ function campanhas(){
 obs.disconnect();menu();pintarPainel();const app=document.getElementById("app");app.className="";
 if(pagina==="campanhas")return mostrarColecao(true);
 const c=camp();if(!c){pagina="campanhas";return campanhas()}
-const m=c.papel==="mestre",abas={personagens:"Personagens",testes:"Testes",combate:"Combate",mesa:"Mapa",quadro:"Mural",jogadores:"Jogadores",calendario:"Calendário",mundo:"Sistema e Mundo",...(m&&{escudo:"Escudo do Mestre",area:"Área do Mestre"})};
+const m=c.papel==="mestre",abas={personagens:"Personagens",testes:"Testes",combate:"Combate",quadro:"Mural",jogadores:"Jogadores",calendario:"Calendário",mundo:"Sistema e Mundo",...(m&&{escudo:"Escudo do Mestre",area:"Área do Mestre"})};
 let h="";
 if(campAba==="personagens")h=(!m&&!c.meus?.length?`<div class="card row"><span class="grow">Escolha com qual personagem você vai jogar.</span>${bt("c-add","+ Adicionar meu personagem","","on")}</div>`:"")+(c.fichas.length?`<div class="lista">${c.fichas.map(f=>cartao(c,f)).join("")}</div>`:`<p class="card vazio">Nenhum personagem na campanha ainda.</p>`);
 if(campAba==="testes")h=painelDados(c)+`<div class="card row barra">${[4,6,8,10,12,20,100].map(d=>bt("c-dado","d"+d,d)).join("")}</div>`;
-if(["mesa","combate","quadro"].includes(campAba)||(m&&campAba==="escudo"))h=painelMesa(c,m,campAba);
+if(["combate","quadro"].includes(campAba)||(m&&campAba==="escudo"))h=painelMesa(c,m,campAba);
 if(campAba==="jogadores")h=painelJogadores(c,m);
 if(campAba==="calendario")h=`<div class="card">${m?`<div class="row"><input type="date" id="ad"><input class="grow" id="at" placeholder="O que vai acontecer">${bt("c-data","Adicionar")}</div>`:""}${c.agenda.map((x,i)=>`<div class="row"><strong>${esc(x.d.split("-").reverse().join("/"))}</strong><span class="grow">${esc(x.t)}</span>${m?bt("c-deldata","✕",i):""}</div>`).join("")||`<p class="info">Nada marcado.</p>`}</div>`;
 if(campAba==="mundo")h=`<textarea data-c="mundo" rows="14" ${m?"":"readonly"} placeholder="Sistema usado, regras da casa e informações do mundo">${esc(c.mundo)}</textarea>`;
@@ -39,15 +39,16 @@ if(campAba==="mundo")h=`<textarea data-c="mundo" rows="14" ${m?"":"readonly"} pl
 if(campAba==="area"&&m)h=`<textarea data-c="notas" rows="14" placeholder="Anotações secretas, os jogadores não veem">${esc(c.notas)}</textarea>`;
 app.innerHTML=`<header>${bt("c-voltar","← Voltar")}<span class="grow info">${esc(rede.id===c.id?rede.estado:"")}</span>${bt("c-add","+ Personagem")}${m?bt("c-convidar","Convidar por link","","on")+bt("c-editar","Editar"):bt("c-religar","Reconectar")}${bt("c-apagar",m?"Excluir":"Sair")}</header>
 <section class="card row">${c.foto?`<img class="capa mini" src="${esc(c.foto)}" alt="">`:`<span class="escudo">${icone("campanhas")}</span>`}<div><h1>${esc(c.nome)}</h1>${c.sistema?`<strong>${esc(c.sistema)}</strong>`:""}${c.introducao?`<p class="introCamp">${esc(c.introducao)}</p>`:""}<div class="row">${m?"Mestre":"Jogador"}, ${c.jogadores.length} ${c.jogadores.length===1?"jogador":"jogadores"}. Código: <strong>${verCod?esc(c.codigo):"••••••••"}</strong>${bt("c-ver",verCod?"Ocultar":"Mostrar")}${bt("c-copiar","Copiar")}</div></div></section>
-<div class="row tabs">${Object.entries(abas).map(([k,t])=>bt("c-aba",t,k,campAba===k?"on":"")).join("")}</div>${h}
+${atalhoOwlbear(c,m)}<div class="row tabs">${Object.entries(abas).map(([k,t])=>bt("c-aba",t,k,campAba===k?"on":"")).join("")}</div>${h}
 <section class="card gaveta">${bt("c-gaveta",`${icone("dado")} Rolagens ${gaveta?"▾":"▴"}`)}${gaveta?`<div class="row">${bt("c-priv",c.privada?"Minhas rolagens: privadas":"Minhas rolagens: públicas")}${m?bt("c-limpar","Limpar"):""}</div><div class="rols">${[...(c.locais||[]),...c.rolagens].map(r=>`<p><strong>${esc(r.q)}:</strong> ${esc(r.t)}</p>`).join("")||`<p class="info">Nenhuma rolagem ainda.</p>`}</div>`:""}</section>`;
 }
-function abrirCamp(c){if(campId!==c.id){limparSons();tokenMesa=0;ferramentaMesa="mover";verCod=false;campAba="personagens"}campId=c.id;pagina="campanha";ligar(c);enviarFichas();mostrar()}
+function abrirCamp(c){if(campId!==c.id){limparSons();verCod=false;campAba="personagens"}campId=c.id;pagina="campanha";ligar(c);enviarFichas();mostrar()}
 function entrarFicha(c,id){const f=DB.fichas.find(f=>f.id===id);c.meus=[...new Set([...(c.meus||[]),id])];
 if(c.papel==="mestre"){guardarPropria(c,f);return mudou(c)}
 save();rede.enviado.delete(id);const p=rede.conns[0]?.open&&pacoteFicha(f);if(!p||!enviar({t:"ficha",nova:true,...p}))say("A ficha será enviada quando reconectar.")}
 function campClick(b){
 const {a,i}=b.dataset,c=camp(),val=id=>document.getElementById(id)?.value.trim()||"";
+if(a==="c-owl"&&c?.papel==="mestre"){formularioCampanha(c);return janela.querySelector("#owlbear").focus()}
 if(a==="c-criar"||a==="c-editar")return formularioCampanha(a==="c-editar"?c:null);
 if(a==="c-entrar")return modal(`<h2>Entrar em campanha</h2><p>Código ou link de convite<input class="largo" id="mc" maxlength="500" autocomplete="off"></p><p>Seu nome<input class="largo" id="mj" maxlength="40" value="${esc(DB.eu.nome)}"></p>${bt("c-ok","Entrar","","on")}`);
 if(a==="c-nova"||a==="c-salvar")return salvarCampanha(a==="c-salvar"?c:null);

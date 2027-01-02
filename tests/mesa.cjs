@@ -98,13 +98,27 @@ function instalarPeer() {
     await j.click('[data-i="testes"]');
     await j.click('[data-a="ses-rolar"]');
     await m.waitForFunction(() => camp().rolagens.length===1);
-    await m.click('[data-i="mesa"]');
-    const [pop] = await Promise.all([
-      m.waitForEvent("popup"),
-      m.click('[data-a="ses-projetar"]'),
-    ]);
-    await pop.waitForSelector(".tabuleiro");
-    assert(!/Segredo|Oculto|Reservado/.test(await pop.innerText("body")));
+    assert.equal(await j.locator('[data-a="c-owl"]').count(),0);
+    assert.equal(await m.locator('[data-i="mesa"]').count(),0);
+    await m.click('[data-a="c-owl"]');
+    await m.fill("#owlbear","https://owlbear.rodeo.example.org/room/teste");
+    await m.click('[data-a="c-salvar"]');
+    assert(await m.isVisible("#owlbear"));
+    const link="https://www.owlbear.rodeo/room/teste?convite=1&x=2";
+    await m.fill("#owlbear",link);
+    await m.click('[data-a="c-salvar"]');
+    await j.waitForSelector(".atalhoOwl a");
+    assert.equal(await j.getAttribute(".atalhoOwl a","href"),link);
+    assert.equal(await j.getAttribute(".atalhoOwl a","target"),"_blank");
+    await m.click('[data-a="c-owl"]');
+    await m.fill("#owlbear","");
+    await m.click('[data-a="c-salvar"]');
+    await j.waitForSelector(".atalhoOwl a",{state:"detached"});
+    assert(await m.evaluate(()=>{
+      const antigo={...camp(),mapa:"imagem",cenas:[{mapa:"imagem"}],area:[true],nevoa:[true],combate:[{n:"Segredo",grupo:false,pos:0}],anterior:{combate:[{pos:0}]},encontros:[{combate:[{pos:1}]}]};
+      const dados=textoCampanha(antigo);
+      return !/imagem|nevoa|cenas|"pos"|"area"/.test(dados)&&antigo.combate[0].oculto&&mesaPublica(antigo).combate.length===0;
+    }));
     assert.deepEqual(erros, []);
     console.log("Dois clientes simulados OK");
   } finally {

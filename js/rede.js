@@ -216,6 +216,7 @@ function receberFicha(c, k, x, nova) {
 function visao(c, pid) {
   const p = {
     nome: c.nome,
+    owlbear: linkOwlbear(c.owlbear),
     sistema: c.sistema || "",
     introducao: c.introducao || "",
     foto: c.foto || "",
@@ -439,7 +440,7 @@ function receberEstado(c, partes, d) {
     if (d[x] === null) partes.delete(x);
     else partes.set(x, d[x]);
   const g = Object.fromEntries(
-    ["rodada", "turno", "mapa", "area", "nevoa", "combate", "quadro", "registro"].map(
+    ["rodada", "turno", "combate", "quadro", "registro"].map(
       (x) => [x, partes.get(x)],
     ),
   );
@@ -447,6 +448,7 @@ function receberEstado(c, partes, d) {
   const ids = [...new Set(lista(partes.get("ids")).map((id) => txt(id, 30)))];
   Object.assign(c, {
     nome: txt(partes.get("nome")),
+    owlbear: linkOwlbear(partes.get("owlbear")),
     sistema: txt(partes.get("sistema"),100),
     introducao: txt(partes.get("introducao"),2000),
     foto: img(partes.get("foto")),

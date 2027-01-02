@@ -340,3 +340,11 @@ dialog:has(#formCamp) {
   overflow-wrap: anywhere;
   max-width: 70ch;
 }
+.atalhoOwl {
+  margin: 12px 0;
+}
+.atalhoOwl a.btn {
+  text-decoration: none;
+  background: var(--ac);
+  color: white;
+}

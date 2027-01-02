@@ -12,8 +12,9 @@ const gravarMeta=()=>{try{localStorage.setItem(CH_NUVEM,JSON.stringify(meta))}ca
 const pendentes=()=>Object.values(meta.itens).filter(x=>x.sujo).length;
 
 function textoCampanha(c){
+removerDadosMapa(c);
 // o jogador recebe o resto do mestre ao conectar
-if(c.papel!=="mestre")return JSON.stringify({id:c.id,codigo:c.codigo,nome:c.nome,sistema:c.sistema,introducao:c.introducao,mestre:{nome:c.mestre?.nome},foto:c.foto,papel:c.papel,meus:c.meus||[],pid:c.pid||"",privada:!!c.privada,mpub:c.mpub||"",fora:c.fora||""});
+if(c.papel!=="mestre")return JSON.stringify({id:c.id,codigo:c.codigo,nome:c.nome,owlbear:linkOwlbear(c.owlbear),sistema:c.sistema,introducao:c.introducao,mestre:{nome:c.mestre?.nome},foto:c.foto,papel:c.papel,meus:c.meus||[],pid:c.pid||"",privada:!!c.privada,mpub:c.mpub||"",fora:c.fora||""});
 // as fichas completas dos jogadores ficam só no navegador do mestre
 c={...c,fichas:c.fichas.map(({f,...r})=>r)};
 const t=JSON.stringify(c);if(t.length<700000)return t;
@@ -84,6 +85,7 @@ if(d.apagado){if(!velho)return false;DB[col]=DB[col].filter(o=>o!==velho);if(red
 let n=JSON.parse(d.json);
 if(!["campanha","nota"].includes(tipo))n={...structuredClone(base),...n};
 if(tipo==="campanha")n={jogadores:[],fichas:[],meus:[],mundo:"",agenda:[],combate:[],rolagens:[],...(n.papel==="mestre"?{}:velho),...n};
+if(tipo==="campanha")removerDadosMapa(n);
 if(tipo==="campanha"&&n.papel==="mestre"&&velho)n.fichas=n.fichas.map(f=>({...f,f:velho.fichas.find(x=>x.id===f.id)?.f}));
 n.id=id;if(velho)trocar(velho,n);else DB[col].push(n);
 return true;
@@ -99,7 +101,12 @@ if(it.sujo>d.em)continue;
 if(it.sujo!==d.em)try{mudou=aplicar(k,d)||mudou}catch(e){console.warn("Item ilegível na nuvem",k,e);continue}
 it.em=d.em;delete it.sujo;if(d.apagado)it.apagado=true;else delete it.apagado;
 }
-vistos=locais();gravarMeta();
+vistos=locais();
+// Regrava somente campanhas antigas que ainda carregam o tabuleiro na nuvem.
+for(const [k,d] of lista)if(k.startsWith("campanha_")&&vistos[k]&&!d.apagado&&!meta.itens[k]?.sujo&&meta.itens[k]?.em===d.em&&/"(?:mapa|nevoa|cenas|area|pos|tokens)":/.test(d.json)){
+ try{if(removerDadosMapa(JSON.parse(d.json)))meta.itens[k].sujo=Math.max(Date.now(),d.em+1)}catch{}
+}
+gravarMeta();
 if(mudou){save();redesenhar()}
 }
 function redesenhar(){
@@ -172,6 +179,8 @@ meta={itens:{}};localStorage.removeItem(CH_NUVEM);
 localStorage.setItem("forja-fichas-v2",JSON.stringify({fichas:[],fechado:DB.fechado,pdfs:DB.pdfs,modoPdf:DB.modoPdf}));
 if(bancoGrande)await registroBanco("excluir");location.reload();return true;
 }
+function iniciarEstadoNuvem(){
 vistos=locais();
 // consta como recebido mas não está aqui (ex.: veio antes de o site conhecer o tipo): busca de novo
 for(const [k,it] of Object.entries(meta.itens))if(!it.sujo&&!it.apagado&&!(k in vistos))delete meta.itens[k];
+}
